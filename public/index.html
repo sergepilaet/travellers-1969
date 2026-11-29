@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v289  (Contacts: near-route people, radius, map layer, add to route)
+     Version : v290  (Stay check, hotel search dates, Drury, people icon, work days, cruise-leg fix)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -730,7 +730,7 @@ async function t69OffSave(){
     await step(function(){return T69REST.fsGetStateData(names[i]);});
     await step(function(){return callFn('fsGetStateData',names[i]);});}
   for(var j=0;j<names.length;j+=8){var b=names.slice(j,j+8);await step(function(){return callFn('fsGetMultiStateData',b);});}
-  await step(function(){return fetch('/data/chain_hotels_v2.json').then(function(r){return r.text();});});
+  await step(function(){return fetch('/data/chain_hotels_v3.json').then(function(r){return r.text();});});
   var n=await T69OFF.count();
   try{localStorage.setItem('t69_offsaved',String(Date.now()));}catch(e){}
   msg('✅ Done — '+n+' items saved'+(bad?' ('+bad+' could not be fetched)':'')+'. Without internet the planner now opens with this copy (view only).',1);
@@ -2015,12 +2015,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v289</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v290</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v289</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v290</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2219,7 +2219,7 @@ function signIn(){
       <label class="mt-btn" style="display:none" title="Switched off in v281 (ratings replace pins)">
         <input type="checkbox" id="alwaysShowPinned" onchange="applyFilters()"> 📌 Always
       </label>
-      <button class="mt-btn" id="btnChains" onclick="t69HToggle()" title="Hilton · Marriott · Hyatt · IHG hotels on the map">🏨<span class="mt-t"> Chains</span></button>
+      <button class="mt-btn" id="btnChains" onclick="t69HToggle()" title="Hilton · Marriott · Hyatt · IHG · Drury hotels on the map">🏨<span class="mt-t"> Chains</span></button>
       <button class="mt-btn" id="btnPeople" onclick="t69pMapToggle()" title="People who want to meet us or gave tips (town points)">👤<span class="mt-t"> People</span></button>
       <button class="mt-btn" id="btnCarwash" onclick="t69CToggle()" title="Car wash chains on the map (Mister Car Wash)">🚗<span class="mt-t"> Car wash</span></button>
     </div>
@@ -2488,7 +2488,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v289</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v290</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -5643,7 +5643,7 @@ function t69cLine(c,withBtn,extra){var st=t69cStat(c),need=t69cNeeds(c),fb=/^htt
   if(c.home)h+=' <span style="color:#aaa">· '+t69Esc(c.home)+'</span>';
   if(c.note)h+='<div style="color:#aaa;font-size:11px">'+t69Esc(c.note)+'</div>';
   var more=[];if(c.phone)more.push('📞 '+t69Esc(c.phone));if(c.other)more.push(t69Esc(c.other));if(more.length)h+='<div style="color:#aaa;font-size:11px">'+more.join(' · ')+'</div>';
-  if(withBtn!==false)h+='<div style="margin-top:2px"><button type="button" class="t69t-btn" style="padding:2px 8px;font-size:11px;color:'+st[2]+';border-color:'+st[2]+'" onclick="t69cCycle(\''+c.id+'\');return false" title="Tap to change: To contact → Messaged → Answered → Met">'+st[1]+' ▸</button></div>';
+  if(withBtn!==false)h+='<div style="margin-top:3px"><select class="t69c-sel" onchange="t69cSet(\''+c.id+'\',this.value)" onclick="event.stopPropagation()" style="padding:3px 6px;font-size:12px;border-radius:8px;background:var(--card,#16203a);color:'+st[2]+';border:1px solid '+st[2]+';font-weight:600" title="Change the status">'+T69P_STAT.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===(c.status||'todo')?' selected':'')+' style="color:#000">'+x[1]+'</option>';}).join('')+'</select></div>';
   return h+'</div>';}
 /* lines for popups and detail panels: empty when nobody is linked */
 function t69pAll(loc,fn){var cs=t69ContactsFor(loc),seen={},h='';cs.forEach(function(c){seen[c.id]=1;h+=fn(c,null);});t69pNearFor(loc).forEach(function(x){if(!seen[x.c.id])h+=fn(x.c,'lives ~'+Math.round(x.km)+' km from here');});return h;}
@@ -5653,6 +5653,11 @@ window.t69ContactSheetHtml=function(st){var h=t69pAll(st,function(c,ex){return t
   return '<div style="border:1px solid #F59E0B55;border-radius:10px;padding:8px 10px;margin-bottom:12px;background:rgba(245,158,11,.06)"><div style="font-weight:700;margin-bottom:4px">\uD83D\uDC64 People for this place</div>'+h+'</div>';};
 window.t69ContactTag=function(st){try{var cs=t69ContactsFor(st).filter(t69cNeeds),seen={};cs.forEach(function(c){seen[c.id]=1;});t69pNearFor(st).forEach(function(x){if(!seen[x.c.id]){seen[x.c.id]=1;cs.push(x.c);}});if(!cs.length)return '';
   return ' · <span style="color:#F59E0B" title="'+t69Esc(cs.map(function(c){return c.name+' ('+t69cStat(c)[1]+')';}).join(', '))+'">👤 '+(cs.length>1?cs.length+' ':'')+'contact</span>';}catch(e){return '';}};
+window.t69cSet=function(id,n){var c=T69P.list.filter(function(x){return x.id===id;})[0];if(!c)return;if(!T69P_STAT.some(function(x){return x[0]===n;}))return;
+  c.status=n;T69P.ver++;fsPatch('contacts/'+id,{status:n,updated:new Date().toISOString()},true).catch(function(e){toast('\u26A0 Could not save the status');console.error(e);});
+  try{renderRoutePanel();}catch(e){}
+  if(T69P.grp){try{T69P.grp.eachLayer(function(m){if(m._c&&m._c.id===id)m.setIcon(t69pIcon(t69cNeeds(m._c)));});}catch(e){}}
+  var ov=document.getElementById('t69cOv');if(ov&&ov._draw)ov._draw();toast('\uD83D\uDC64 '+c.name+': '+t69cStat(c)[1]);};
 window.t69cCycle=function(id){var c=T69P.list.filter(function(x){return x.id===id;})[0];if(!c)return;var o=T69P_STAT.map(function(x){return x[0];}),n=o[(o.indexOf(c.status||'todo')+1)%o.length];
   c.status=n;T69P.ver++;fsPatch('contacts/'+id,{status:n,updated:new Date().toISOString()},true).catch(function(e){toast('⚠️ Could not save the status');console.error(e);});
   try{renderRoutePanel();}catch(e){}try{map.closePopup();}catch(e){}
@@ -5704,11 +5709,14 @@ window.t69ContactsDlg=function(){t69LoadContacts().then(function(){
   ov._draw=draw;['t69cQ','t69cR','t69cS','t69cO'].forEach(function(i){box.querySelector('#'+i).oninput=draw;box.querySelector('#'+i).onchange=draw;});
   box.querySelector('#t69cK').onchange=function(){t69pSetRadius(this.value);draw();};draw();});};
 /* map layer: people with a town point (orange = still to contact, grey = done) */
+/* a little person in a round badge — orange = still to contact, grey = done */
+function t69pIcon(need){var col=need?'#F59E0B':'#8FA3B8';return L.divIcon({className:'t69pIco',iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-18],tooltipAnchor:[0,-18],
+  html:'<div style="width:40px;height:40px;border-radius:50%;background:'+col+';border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21.5c0-4.9 3.8-8.6 8.5-8.6s8.5 3.7 8.5 8.6z"/></svg></div>'});}
 window.t69pMapToggle=function(){var btn=document.getElementById('btnPeople');
   if(T69P.on){T69P.on=false;if(T69P.grp){try{map.removeLayer(T69P.grp);}catch(e){}T69P.grp=null;}if(btn)btn.classList.remove('active');return;}
   T69P.on=true;if(btn)btn.classList.add('active');
   t69LoadContacts().then(function(l){if(!T69P.on)return;var g=L.layerGroup();
-    l.forEach(function(c){if(c.homeLat==null)return;var need=t69cNeeds(c);var m=L.circleMarker([c.homeLat,c.homeLng],{radius:8,color:'#fff',weight:2,fillColor:need?'#F59E0B':'#9fb3c8',fillOpacity:.95});
+    l.forEach(function(c){if(c.homeLat==null)return;var need=t69cNeeds(c);var m=L.marker([c.homeLat,c.homeLng],{icon:t69pIcon(need),zIndexOffset:800});m._c=c;
       m.bindPopup(function(){var n=t69pNearest(c);return '<div style="min-width:180px">'+t69cLine(c,true)+(n?'<div style="font-size:11px;color:#aaa">📍 '+Math.round(n.km)+' km from stop '+(n.e.si+1)+'.'+(n.e.i+1)+' '+t69Esc(n.e.st.name||'')+'</div>':'')
         +(c.homeLat!=null?'<div style="margin-top:4px"><a href="#" onclick="t69cAddRoute(\''+c.id+'\');return false" style="color:#10B981">➕ Add to route</a></div>':'')+'</div>';});
       m.bindTooltip(t69Esc(c.name+(c.home?' — '+c.home:'')),{direction:'top'});g.addLayer(m);});
@@ -5716,6 +5724,105 @@ window.t69pMapToggle=function(){var btn=document.getElementById('btnPeople');
 (function(){function go(){try{firebase.auth().onAuthStateChanged(function(u){if(u)setTimeout(function(){t69LoadContacts(true);},1500);});}catch(e){setTimeout(go,1500);}}
   if(document.readyState==='complete')go();else window.addEventListener('load',go);})();
 /* ===== end contacts ===== */
+/* ===== v290: stays timeline (gaps), hotel search dates, work days, route-leg check ===== */
+function t69Dmy(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function t69ShortD(d){return d.getDate()+' '+T69_MON[d.getMonth()];}
+/* every place to stay on the route with its dates (a hotel entry, a lodging stop, a free stay or a cruise) */
+window.t69Stays=function(){var out=[],nod=[],F=t69RouteFlat();
+  F.forEach(function(f){var sg=f.sg,st=f.st,i=f.i,lod=false,cr=null;
+    try{cr=t69CruiseStart(sg,st);}catch(e){}
+    try{lod=!!(t69IsLodging(st,t69StopLoc(st))||st.freeStay||t69HotelOf(sg,i));}catch(e){}
+    if(!lod&&!(cr&&cr.a&&cr.b))return;
+    var r=null;try{r=t69StayDR(sg,st);}catch(e){}var a=null,b=null;
+    if(cr&&cr.a&&cr.b){a=t69Day0(cr.a);b=t69Day0(cr.b);}
+    else if(r){a=t69PD(r.arrivalDate);b=t69PD(r.departureDate);}
+    var no='';try{no=t69StopNo(sg,i);}catch(e){}
+    if(!a||!b||b<=a){nod.push({sg:sg,st:st,i:i,no:no,name:st.name||''});return;}
+    out.push({sg:sg,st:st,i:i,no:no,name:st.name||'',a:t69Day0(a),b:t69Day0(b),cruise:!!(cr&&cr.a&&cr.b),booked:!!st.booked});});
+  out.sort(function(x,y){return x.a-y.a||x.b-y.b;});out.nodates=nod;return out;};
+/* nights without a stay between two stays, and stays that overlap */
+window.t69Gaps=function(){var S=t69Stays(),gaps=[],over=[],cur=null;
+  S.forEach(function(s){if(!cur){cur=s;return;}
+    if(s.a>cur.b){gaps.push({from:cur.b,to:s.a,nights:t69DDiff(cur.b,s.a),after:cur,before:s});}
+    else if(s.a<cur.b&&!(s.a.getTime()===cur.a.getTime()&&s.b.getTime()===cur.b.getTime())){over.push({a:cur,b:s,nights:t69DDiff(s.a,cur.b<s.b?cur.b:s.b)});}
+    if(s.b>cur.b)cur=s;});
+  return {stays:S,gaps:gaps,over:over,nodates:S.nodates||[]};};
+/* the first night from today on that has no stay yet (else the day we leave the last stay) */
+window.t69NextNeed=function(){var G=t69Gaps(),today=t69Day0(new Date()),g=null;
+  G.gaps.forEach(function(x){if(!g&&x.to>today)g={from:x.from>today?x.from:today,gap:x};});
+  if(g)return {a:g.from,gap:g.gap};
+  var L=G.stays[G.stays.length-1];if(L&&L.b>=today)return {a:L.b,after:L};return null;};
+/* ---- chain-hotel panel: pick the stay we leave + how many nights ---- */
+function t69HNights(f){var a=new Date(f.a+'T12:00:00'),b=new Date(f.b+'T12:00:00');return Math.max(1,Math.round((b-a)/86400000));}
+window.t69HSetStay=function(aIso,n,box){var f=t69HF();f.n=n||f.n||1;var a=new Date(aIso+'T12:00:00'),b=new Date(a);b.setDate(b.getDate()+f.n);f.a=aIso;f.b=t69HIso(b);t69HFSave(f);
+  if(box){var A=box.querySelector('#t69HA'),B=box.querySelector('#t69HB');if(A){A.value=f.a;A.dispatchEvent(new Event('change'));}if(B){B.value=f.b;B.dispatchEvent(new Event('change'));}}
+  try{t69HDraw();}catch(e){}return f;};
+function t69HStayPick(f){var S=[];try{S=t69Stays();}catch(e){}var nd=null;try{nd=t69NextNeed();}catch(e){}
+  var o='<option value="">— choose —</option>';
+  if(nd)o+='<option value="'+t69HIso(nd.a)+'">⏭ next night without a stay · from '+t69ShortD(nd.a)+'</option>';
+  var today=t69Day0(new Date());
+  S.forEach(function(s){if(s.b<today)return;o+='<option value="'+t69HIso(s.b)+'">after '+t69Esc((s.no?s.no+' ':'')+s.name).slice(0,38)+' · leaves '+t69ShortD(s.b)+(s.cruise?' ⛴':'')+'</option>';});
+  return '<div class="t69hLook" style="margin-top:2px"><b>Stay</b> <select id="t69HAft" class="t69hSel" style="width:auto;max-width:100%">'+o+'</select> <b>Nights</b> <select id="t69HN" class="t69hSel" style="width:auto">'+[1,2,3,4,5,6,7].map(function(k){return '<option'+(k===(f.n||t69HNights(f))?' selected':'')+'>'+k+'</option>';}).join('')+'</select></div>';}
+function t69HWireStay(B){var aft=B.querySelector('#t69HAft'),nn=B.querySelector('#t69HN');if(!aft||!nn)return;
+  aft.onchange=function(){if(aft.value)t69HSetStay(aft.value,+nn.value,B);};
+  nn.onchange=function(){var f=t69HF();t69HSetStay(aft.value||f.a,+nn.value,B);};}
+/* jump from the stay check: open the chain hotels for these dates */
+window.t69HGoDates=function(aIso,n){[].slice.call(document.body.children).forEach(function(el){if(el.style&&el.style.position==='fixed'&&(+el.style.zIndex||0)>=9000&&el.id!=='t69HPanel')el.remove();});
+  var f=t69HF();f.n=n||1;var a=new Date(aIso+'T12:00:00'),b=new Date(a);b.setDate(b.getDate()+f.n);f.a=aIso;f.b=t69HIso(b);f.auto=0;t69HFSave(f);
+  if(T69H.on){var p=document.getElementById('t69HPanel');if(p)p.remove();T69H.on=false;}t69HToggle();};
+/* ---- stay check dialog ---- */
+window.t69LegFix=function(segId,stopId,kind){var hit=null;(routeSegments||[]).forEach(function(sg){if(sg.id===segId)(sg.stops||[]).forEach(function(st){if(st.id===stopId)hit={sg:sg,st:st};});});
+  if(!hit){toast('Stop not found');return;}hit.st.arriveBy=kind;saveSegmentToFirestore(hit.sg);try{renderRoutePanel();}catch(e){}try{drawAllSegments();}catch(e){}toast((kind==='cruise'?'⛴ ':'✈ ')+'Leg to '+(hit.st.name||'stop')+' is now a '+(kind==='cruise'?'cruise':'flight'));
+  var ov=document.getElementById('t69SkOv');if(ov){ov.remove();t69StayCheckDlg();}};
+window.t69StayCheckDlg=function(){var G=t69Gaps(),D=t69CapBox(640),box=D.box,h='';D.ov.id='t69SkOv';box.style.maxHeight='90vh';box.style.overflow='auto';
+  var wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dd=function(d){return wd[d.getDay()]+' '+t69ShortD(d);};
+  h+='<div style="font-weight:700;font-size:15px">🗓 Stay check</div><div style="color:var(--muted);font-size:12px;margin:2px 0 8px">Every night between the first and the last stay should have a place to sleep. Hotels, free stays, campings and cruises count.</div>';
+  var bad=G.gaps.length+G.over.length+G.nodates.length;
+  h+='<div style="padding:8px 10px;border-radius:8px;margin-bottom:8px;background:'+(bad?'rgba(245,158,11,.12)':'rgba(16,185,129,.12)')+'">'+(bad?'⚠️ <b>'+G.gaps.length+'</b> gap'+(G.gaps.length===1?'':'s')+' · <b>'+G.over.length+'</b> overlap'+(G.over.length===1?'':'s')+' · <b>'+G.nodates.length+'</b> stay'+(G.nodates.length===1?'':'s')+' without dates':'✅ No gaps and no overlaps between '+G.stays.length+' stays')+'</div>';
+  var items=[];G.stays.forEach(function(s){items.push({d:s.a,k:0,s:s});});G.gaps.forEach(function(g){items.push({d:g.from,k:1,g:g});});G.over.forEach(function(o){items.push({d:o.b.a,k:2,o:o});});
+  items.sort(function(x,y){return x.d-y.d||x.k-y.k;});
+  var work={};try{(routeSegments||[]).forEach(function(sg){(sg.stops||[]).forEach(function(st){t69Extras(st).forEach(function(e){if(e.t==='work'){var k=sg.id+'|'+st.id;work[k]=(work[k]||0)+1;}});});});}catch(e){}
+  items.forEach(function(it){
+    if(it.k===0){var s=it.s,n=t69DDiff(s.a,s.b),w=work[s.sg.id+'|'+s.st.id];h+='<div style="padding:5px 2px;border-top:1px solid var(--border);font-size:12.5px">'+(s.cruise?'⛴':'🛏')+' <b>'+t69Esc((s.no?s.no+' ':'')+s.name)+'</b><br><span style="color:var(--muted)">'+dd(s.a)+' → '+dd(s.b)+' · '+n+' night'+(n===1?'':'s')+(s.booked?' · ✅ booked':'')+(w?' · 💻 '+w+' work day'+(w>1?'s':''):'')+'</span></div>';}
+    else if(it.k===1){var g=it.g;h+='<div style="padding:7px 10px;margin:3px 0;border-radius:8px;background:rgba(245,158,11,.14);font-size:12.5px">⚠️ <b>Gap: '+g.nights+' night'+(g.nights===1?'':'s')+' without a stay</b> — '+dd(g.from)+' → '+dd(g.to)+'<div style="color:var(--muted);font-size:11.5px">between '+t69Esc(g.after.name)+' and '+t69Esc(g.before.name)+(g.nights>30?' · long gap: the stays in between probably have no dates yet':'')+'</div><button class="t69t-btn" style="margin-top:4px;font-size:11px" onclick="t69HGoDates(\''+t69HIso(g.from)+'\','+Math.min(g.nights,7)+')">🔎 Find a hotel for these nights</button></div>';}
+    else{var o=it.o;h+='<div style="padding:7px 10px;margin:3px 0;border-radius:8px;background:rgba(239,68,68,.13);font-size:12.5px">⚠️ <b>Overlap '+o.nights+' night'+(o.nights===1?'':'s')+'</b>: '+t69Esc(o.a.name)+' (until '+dd(o.a.b)+') and '+t69Esc(o.b.name)+' (from '+dd(o.b.a)+')</div>';}});
+  if(G.nodates.length){h+='<div style="margin-top:10px;font-weight:700;font-size:12.5px">Stays without arrival + departure date</div>';G.nodates.forEach(function(s){h+='<div style="font-size:12px;color:var(--muted);padding:2px 0">• '+t69Esc((s.no?s.no+' ':'')+s.name)+'</div>';});}
+  /* long drives: probably a cruise or a flight that lost its flag */
+  var long=[];try{var F=t69RouteFlat(),prev=null;F.forEach(function(f){if(prev&&f.st.lat!=null&&prev.st.lat!=null&&f.st.arriveBy!=='fly'&&f.st.arriveBy!=='cruise'){var km=t69Km(+prev.st.lat,+prev.st.lng,+f.st.lat,+f.st.lng);if(km>600)long.push({a:prev.st,b:f.st,sg:f.sg,km:km});}prev=f;});}catch(e){}
+  if(long.length){h+='<div style="margin-top:12px;font-weight:700;font-size:12.5px">🚗 Long drives (over 600 km) — is one of these a cruise or a flight?</div>';
+    long.forEach(function(l){h+='<div style="padding:5px 2px;border-top:1px solid var(--border);font-size:12px">'+t69Esc(l.a.name||'')+' → <b>'+t69Esc(l.b.name||'')+'</b> · '+Math.round(l.km)+' km<br><button class="t69t-btn" style="font-size:11px;margin-top:3px" onclick="t69LegFix(\''+l.sg.id+'\',\''+l.b.id+'\',\'cruise\')">⛴ It is a cruise</button> <button class="t69t-btn" style="font-size:11px" onclick="t69LegFix(\''+l.sg.id+'\',\''+l.b.id+'\',\'fly\')">✈ It is a flight</button></div>';});}
+  box.innerHTML=h;t69AddX(box,function(){D.ov.remove();});};
+/* ---- work days (Els works remotely on Mondays): one extra of type "work" on the stay, only on days we stay put ---- */
+window.t69WorkDlg=function(){var D=t69CapBox(560),box=D.box,inp='background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;padding:6px 8px';
+  var _S0=t69Stays(),def=_S0.length?t69HIso(_S0[0].a):t69HIso(t69Day0(new Date())),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  box.innerHTML='<div style="font-weight:700;font-size:15px">💻 Work days</div><div style="color:var(--muted);font-size:12px;margin:2px 0 8px">Marks a work day on the stay for every chosen weekday between two dates. It only works on days we stay in the same place (not on the day we arrive or leave). Those days show in the overview.</div>'
+   +'<div class="t69xF"><label>Who works</label><select id="t69WW" style="'+inp+'"><option value="els">Els</option><option value="serge">Serge</option><option value="both">both of us</option></select>'
+   +'<label>Weekday</label><select id="t69WD" style="'+inp+'">'+[1,2,3,4,5,6,0].map(function(k){return '<option value="'+k+'">'+wd[k]+'</option>';}).join('')+'</select>'
+   +'<label>From</label><input type="date" id="t69WA" style="'+inp+'" value="'+def+'"><label>Until</label><input type="date" id="t69WB" style="'+inp+'" value="2027-04-30"></div>'
+   +'<div id="t69WPrev" style="font-size:12.5px;margin:8px 0"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="t69t-btn" id="t69WNo">Close</button><button class="t69t-btn" id="t69WOk" style="background:var(--accent);color:#06121f;font-weight:700">Add the work days</button></div>';
+  t69AddX(box,function(){D.ov.remove();});box.querySelector('#t69WNo').onclick=function(){D.ov.remove();};
+  var plan=null;
+  function calc(){var who=box.querySelector('#t69WW').value,dow=+box.querySelector('#t69WD').value,A=box.querySelector('#t69WA').value,B=box.querySelector('#t69WB').value;plan={ok:[],travel:[],none:[],have:0,who:who};
+    if(!A||!B||B<A){box.querySelector('#t69WPrev').textContent='Pick a start and an end date.';return;}
+    var S=t69Stays(),d=new Date(A+'T12:00:00'),end=new Date(B+'T12:00:00');
+    while(d<=end){if(d.getDay()===dow){var day=t69Day0(d),inside=null,edge=null;
+        S.forEach(function(s){if(day>s.a&&day<s.b)inside=inside||s;else if(day.getTime()===s.a.getTime()||day.getTime()===s.b.getTime())edge=edge||s;});
+        if(inside){var X=t69Extras(inside.st),ds=t69Dmy(day),dup=X.some(function(e){return e.t==='work'&&e.a===ds&&e.who===who;});if(dup)plan.have++;else plan.ok.push({s:inside,d:day});}
+        else if(edge)plan.travel.push({s:edge,d:day});else if(S.length&&day>=S[0].a&&day<=S.reduce(function(m,x){return x.b>m?x.b:m;},S[0].b))plan.none.push({d:day});}
+      d.setDate(d.getDate()+1);}
+    var h='✅ <b>'+plan.ok.length+'</b> day'+(plan.ok.length===1?'':'s')+' will be marked'+(plan.have?' ('+plan.have+' already marked)':'');
+    if(plan.travel.length){h+='<div style="color:#F59E0B;margin-top:6px">⚠️ <b>'+plan.travel.length+'</b> fall on a day we arrive or leave — shift these days:</div>'+plan.travel.map(function(x){return '<div style="color:var(--muted);font-size:12px">• '+t69ShortD(x.d)+' · '+(x.d.getTime()===x.s.a.getTime()?'arrive at ':'leave ')+t69Esc(x.s.name)+'</div>';}).join('');}
+    if(plan.none.length){h+='<div style="color:#F59E0B;margin-top:6px">⚠️ <b>'+plan.none.length+'</b> fall on a night without a stay:</div>'+plan.none.map(function(x){return '<div style="color:var(--muted);font-size:12px">• '+t69ShortD(x.d)+'</div>';}).join('');}
+    box.querySelector('#t69WPrev').innerHTML=h;}
+  ['#t69WW','#t69WD','#t69WA','#t69WB'].forEach(function(s){box.querySelector(s).onchange=calc;});calc();
+  box.querySelector('#t69WOk').onclick=function(){if(!plan||!plan.ok.length){toast('Nothing to add');return;}
+    try{t69Backup('before work days');}catch(e){}
+    var by={};plan.ok.forEach(function(x){var k=x.s.sg.id+'|'+x.s.st.id;(by[k]=by[k]||{s:x.s,days:[]}).days.push(x.d);});
+    Object.keys(by).forEach(function(k){var o=by[k],X=t69Extras(o.s.st);o.days.forEach(function(d,q){var ds=t69Dmy(d);X.push({id:'x'+Date.now().toString(36)+q+Math.floor(Math.random()*99),t:'work',n:'',who:plan.who,p:'',bk:false,note:'',h:'',a:ds,b:ds});});
+      X.sort(function(p,q){return (t69XIso(p.a)||'9')<(t69XIso(q.a)||'9')?-1:1;});t69ExtrasSet(o.s.st,X);t69XSave(o.s.sg,o.s.st);});
+    toast('💻 '+plan.ok.length+' work day'+(plan.ok.length===1?'':'s')+' added');D.ov.remove();try{if(window._t69OvRedraw)window._t69OvRedraw();}catch(e){}};};
+/* ===== end v290 ===== */
+
 window.t69RouteStopRow=function(loc){var h=t69StopOf(loc);if(!h)return '';var n=t69Posts(h.st).length,v=h.st.visitedDate;
   return '<div class="d-row" style="flex-direction:column;align-items:stretch;gap:4px"><strong>On your route \u00b7 stop '+t69StopNo(h.seg,h.i)+'</strong>'
     +'<button class="t69t-btn" style="align-self:flex-start" onclick="t69StopSheet('+h.si+','+h.i+')">'+(v?'\u2705 Visited '+t69ShortD(v):'\u2B1C Not visited yet')+(n?' \u00b7 \uD83D\uDD17 '+n:'')+'</button></div>';};
@@ -5736,7 +5843,7 @@ window.t69StopSheet=function(si,i){
     +(st.code?'<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px">Stop code for clips: <b style="font-family:monospace">'+t69Esc(st.code)+'</b><button class="t69t-btn" id="t69SsCode" style="padding:2px 8px;font-size:11px">\uD83D\uDCCB Copy</button><button class="t69t-btn" id="t69SsLink" style="padding:2px 8px;font-size:11px" title="The link that opens this stop on the follower map \u2014 for YouTube descriptions and Facebook posts">\uD83D\uDD17 Copy map link</button></div>':'')
     +'<div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap">'+(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsPlus" title="One more night here: the departure moves one day later and the new day is marked as a rest day">\uD83C\uDF19 +1 night (rest day)</button>':'')+(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsDay" title="Day trips from this stop: ski areas, outings, anything near">\uD83C\uDFD4 Plan day trips from '+t69Esc(st.name||'here')+'</button>':'')
     +(st.sideKind==='hotel'&&t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsMkBase" style="border-color:#10B981" title="The hotel becomes the route stop; the town and the outings become side trips from the hotel">\uD83C\uDFE8 Make this hotel a normal route stop</button>':'')
-    +(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsChain" title="Hilton · Marriott · Hyatt · IHG near this stop, with rates for its dates">\uD83C\uDFE8 Chain hotels near here</button>':'')
+    +(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsChain" title="Hilton · Marriott · Hyatt · IHG · Drury near this stop, with rates for its dates">\uD83C\uDFE8 Chain hotels near here</button>':'')
     +(st.sideKind!=='trip'?'<button class="t69t-btn" id="t69SsStay" title="Booking sites with the town and the dates of this stay filled in">\uD83D\uDECF Find a place to stay</button>':'')+'</div>'
     +(function(){if(i>0)return '';var pf=t69PrevRoute(sg,0);if(!pf)return '';
       return '<div style="margin-bottom:12px">How do we get here from <b>'+t69Esc(pf.name||'')+'</b> (end of the previous segment)? '
@@ -6164,6 +6271,9 @@ window.t69MoreMenu=function(){
       ['📱','Zoom clip 9:16','For TikTok, Reels and Shorts',"exportMap('916')"],
       ['🖥️','Zoom clip 16:9','For YouTube',"exportMap('169')"],
       ['📁','Media folders','Day folders + inbox on your laptop disk','t69MediaDlg()',function(){return false&&typeof t69MediaOk==='function'&&t69MediaOk()&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches);}]]],
+    ['Planning',[
+      ['\uD83D\uDDD3','Stay check','Gaps and overlaps between the stays, long drives that may be a cruise','t69StayCheckDlg()'],
+      ['\uD83D\uDCBB','Work days','Mark Mondays (or any weekday) as a work day on the stay — remote work','t69WorkDlg()']]],
     ['Overviews',[
       ['\uD83D\uDCC5','Week / month overview','Where we are on which date \u2014 printable','t69OverviewDlg()'],
       ['\uD83D\uDCB0','Costs overview','By month or week, totals per category, extras line by line','t69CostOvDlg()'],
@@ -6560,7 +6670,7 @@ function t69XEdit(sg,st,k,redraw){var X=t69Extras(st),x=k>=0?Object.assign({},X[
   box.innerHTML='<div style="font-weight:700;font-size:15px">🎟 '+(k>=0?'Change':'Add')+' an extra · '+t69Esc(st.name||'')+'</div>'
     +'<div class="t69xF"><label>Type</label><select id="t69XT" style="'+inp+'">'+T69X_TYPES.map(function(T){return '<option value="'+T[0]+'"'+(T[0]===x.t?' selected':'')+'>'+T[1]+' '+T[2]+'</option>';}).join('')+'</select>'
     +'<label>Name</label><input id="t69XN" style="'+inp+'" value="'+t69Esc(x.n||'')+'" placeholder="e.g. Private lesson 1 day, Alta 3-day ticket">'
-    +'<label class="t69xNR">For</label><select class="t69xNR" id="t69XWho" style="'+inp+'">'+Object.keys(T69X_WHO).map(function(w){return '<option value="'+w+'"'+(w===x.who?' selected':'')+'>'+T69X_WHO[w]+'</option>';}).join('')+'</select>'
+    +'<label class="t69xWh">For</label><select class="t69xWh" id="t69XWho" style="'+inp+'">'+Object.keys(T69X_WHO).map(function(w){return '<option value="'+w+'"'+(w===x.who?' selected':'')+'>'+T69X_WHO[w]+'</option>';}).join('')+'</select>'
     +'<label>Date</label><span><input type="date" id="t69XA" style="'+inp+'" value="'+t69XIso(x.a)+'"> → <input type="date" id="t69XB" style="'+inp+'" value="'+t69XIso(x.b)+'"></span>'
     +'<label class="t69xR">Part of day</label><select class="t69xR" id="t69XH" style="'+inp+'"><option value="">Whole day</option><option value="am"'+(x.h==='am'?' selected':'')+'>\u00bd day \u2014 morning</option><option value="pm"'+(x.h==='pm'?' selected':'')+'>\u00bd day \u2014 afternoon</option></select>'
     +'<label>Time</label><input id="t69XTm" style="'+inp+';width:90px" value="'+t69Esc(x.tm||'')+'" placeholder="10:00">'
@@ -6569,14 +6679,14 @@ function t69XEdit(sg,st,k,redraw){var X=t69Extras(st),x=k>=0?Object.assign({},X[
     +'<label>Note</label><input id="t69XNote" style="'+inp+'" value="'+t69Esc(x.note||'')+'" placeholder="meeting point, link, confirmation number…"></div>'
     +'<div id="t69XWarn" style="color:#F59E0B;font-size:12px;min-height:16px"></div>'
     +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="t69t-btn" id="t69XNo">Cancel</button><button class="t69t-btn" id="t69XOk" style="background:var(--accent);color:#06121f;font-weight:700">Save</button></div>';
-  t69AddX(box,function(){D.ov.remove();});var _tsel=box.querySelector('#t69XT'),_tog=function(){var rs=t69XIsRest(_tsel.value);box.querySelectorAll('.t69xNR').forEach(function(e){e.style.display=rs?'none':'';});box.querySelectorAll('.t69xR').forEach(function(e){e.style.display=rs?'':'none';});};_tsel.addEventListener('change',_tog);_tog();
+  t69AddX(box,function(){D.ov.remove();});var _tsel=box.querySelector('#t69XT'),_tog=function(){var rs=t69XIsRest(_tsel.value);box.querySelectorAll('.t69xWh').forEach(function(e){e.style.display=(_tsel.value==='rest'||_tsel.value==='buffer')?'none':'';});box.querySelectorAll('.t69xNR').forEach(function(e){e.style.display=rs?'none':'';});box.querySelectorAll('.t69xR').forEach(function(e){e.style.display=rs?'':'none';});};_tsel.addEventListener('change',_tog);_tog();
   var A=box.querySelector('#t69XA'),B=box.querySelector('#t69XB');t69PairDates(A,B,0);if(!B.value&&A.value)B.value=A.value;
   var warn=function(){var w='';if(r&&r.arrivalDate&&A.value){var a0=t69XIso(r.arrivalDate),b0=t69XIso(r.departureDate||r.arrivalDate);if(A.value<a0||(B.value||A.value)>b0)w='⚠ Outside the dates of '+(st.name||'this stop')+' ('+r.arrivalDate+(r.departureDate&&r.departureDate!==r.arrivalDate?' → '+r.departureDate:'')+')';}box.querySelector('#t69XWarn').textContent=w;};
   A.addEventListener('change',warn);B.addEventListener('change',warn);warn();
   box.querySelector('#t69XNo').onclick=function(){D.ov.remove();};
   box.querySelector('#t69XOk').onclick=function(){var T=t69XType(box.querySelector('#t69XT').value);
     x.t=T[0];x.n=box.querySelector('#t69XN').value.trim();x.who=box.querySelector('#t69XWho').value;x.a=t69XDmy(A.value);x.b=t69XDmy(B.value||A.value);x.tm=box.querySelector('#t69XTm').value.trim();
-    var pv=box.querySelector('#t69XP').value;x.p=pv===''?'':Math.round(parseFloat(pv)*100)/100;x.bk=box.querySelector('#t69XBk').checked;x.h=t69XIsRest(x.t)?box.querySelector('#t69XH').value:'';if(t69XIsRest(x.t)){x.p='';x.bk=false;x.who='both';}x.note=box.querySelector('#t69XNote').value.trim();
+    var pv=box.querySelector('#t69XP').value;x.p=pv===''?'':Math.round(parseFloat(pv)*100)/100;x.bk=box.querySelector('#t69XBk').checked;x.h=t69XIsRest(x.t)?box.querySelector('#t69XH').value:'';if(t69XIsRest(x.t)){x.p='';x.bk=false;if(x.t!=='work')x.who='both';}x.note=box.querySelector('#t69XNote').value.trim();
     var X2=t69Extras(st);if(k>=0)X2[k]=x;else X2.push(x);X2.sort(function(p,q){return (t69XIso(p.a)||'9')<(t69XIso(q.a)||'9')?-1:1;});t69ExtrasSet(st,X2);t69XSave(sg,st);D.ov.remove();if(redraw)redraw();toast('🎟 Saved');};}
 /* v281: +1 night — the departure moves one day later and the new day is a rest day (bookings are only warned about, never changed) */
 window.t69PlusNight=function(sg,st){try{
@@ -6610,29 +6720,29 @@ var T69X_CSS='.t69xBox{border:1px solid var(--border);border-radius:10px;padding
  +'.t69ovB.t69ovSd.t69ovEx.t69ovRest{border:1.5px dotted #94a3b8;border-left:3px solid #94a3b8;background:color-mix(in srgb,#94a3b8 18%,transparent);color:var(--muted)}.ovpage .t69ovB.t69ovSd.t69ovEx.t69ovRest{background:#eceff3;border-style:solid}'
  +'.t69ovB.t69ovSd.t69ovEx{border:1.5px dotted #10B981;border-left:3px solid #10B981;background:color-mix(in srgb,#10B981 14%,transparent)}.ovpage .t69ovB.t69ovSd.t69ovEx{background:#e3f7ef;border-style:solid}';
 (function(){try{var s=document.createElement('style');s.textContent=T69X_CSS;document.head.appendChild(s);}catch(e){}})();
-/* ===== v248: 🏨 Chain hotels — Hilton · Marriott · Hyatt · IHG (US + Canada), one offline file /data/chain_hotels_v2.json ===== */
+/* ===== v248: 🏨 Chain hotels — Hilton · Marriott · Hyatt · IHG · Drury (US + Canada), one offline file /data/chain_hotels_v3.json ===== */
 var T69H={data:null,loading:null,layer:null,rend:null,notes:null,notesLoading:null,on:false,shown:[]};
-var T69H_URL='/data/chain_hotels_v2.json';
-var T69H_COL=['#1F6FD1','#C8102E','#7B3FA6','#E07B14']; /* Hilton blue · Marriott red · Hyatt purple · IHG orange */
+var T69H_URL='/data/chain_hotels_v3.json';
+var T69H_COL=['#1F6FD1','#C8102E','#7B3FA6','#E07B14','#0E9F6E']; /* Hilton blue · Marriott red · Hyatt purple · IHG orange · Drury green */
 var T69H_LVL=['','$','$$','$$$','$$$$'],T69H_REF=['','~$110','~$150','~$220','$350+'];
 var T69H_ABBR_INV=(function(){var o={};Object.keys(T69_ABBR).forEach(function(k){o[T69_ABBR[k]]=k;});return o;})();
 function t69HIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function t69HNextThu(){var d=new Date();d.setHours(12,0,0,0);var k=(4-d.getDay()+7)%7;if(k===0)k=7;d.setDate(d.getDate()+k);return d;}
 /* the filters + "looking for" dates, remembered per device */
 function t69HF(){var f=null;try{f=JSON.parse(localStorage.getItem('t69_hf')||'null');}catch(e){}f=f||{};
-  if(!f.ch||f.ch.length!==4)f.ch=[1,1,1,1];if(f.brand==null)f.brand='';f.bf=!!f.bf;f.kt=!!f.kt;f.pl=!!f.pl;f.showF=f.showF==null?null:!!f.showF;f.showL=f.showL==null?null:!!f.showL;f.lv=+f.lv||0;f.mx=+f.mx||0;f.so=+f.so||0;f.g=+f.g||2;f.km=+f.km||25;
+  if(!f.ch)f.ch=[1,1,1,1,1];while(f.ch.length<5)f.ch.push(1);if(f.brand==null)f.brand='';f.bf=!!f.bf;f.kt=!!f.kt;f.pl=!!f.pl;f.showF=f.showF==null?null:!!f.showF;f.showL=f.showL==null?null:!!f.showL;f.lv=+f.lv||0;f.mx=+f.mx||0;f.so=+f.so||0;f.g=+f.g||2;f.km=+f.km||25;
   var today=t69HIso(new Date());if(!f.a||f.a<today){var t=t69HNextThu();f.a=t69HIso(t);t.setDate(t.getDate()+1);f.b=t69HIso(t);}if(!f.b||f.b<=f.a){var d=new Date(f.a+'T12:00:00');d.setDate(d.getDate()+1);f.b=t69HIso(d);}
   return f;}
 function t69HFSave(f){try{localStorage.setItem('t69_hf',JSON.stringify(f));}catch(e){}}
 function t69HLoad(){if(T69H.data)return Promise.resolve(T69H.data);
-  if(!T69H.loading)T69H.loading=fetch(T69H_URL).then(function(r){if(!r.ok)throw new Error('hotel list not found ('+r.status+') — is chain_hotels_v2.json in public/data?');return r.json();}).then(function(d){
+  if(!T69H.loading)T69H.loading=fetch(T69H_URL).then(function(r){if(!r.ok)throw new Error('hotel list not found ('+r.status+') — is chain_hotels_v3.json in public/data?');return r.json();}).then(function(d){
     d.list=d.h.map(function(r,i){var b=d.brands[r[0]];return {i:i,ch:b[0],brand:b[1],bf:b[2],kt:b[3],lv:b[4],name:r[1],lat:r[2],lng:r[3],city:r[4],st:r[5],cc:r[6],ref:r[7],url:r[8],ph:r[9]};});
     T69H.data=d;return d;}).catch(function(e){T69H.loading=null;throw e;});
   return T69H.loading;}
 /* v250: swimming pool = usual for the brand (no free per-hotel data; most of these brands have one, not all) */
 var T69H_POOL={'Hampton':1,'Homewood Suites':1,'Home2 Suites':1,'Hilton Garden Inn':1,'DoubleTree':1,'Embassy Suites':1,'Hilton':1,'Hilton Grand Vacations':1,'Fairfield Inn':1,'Courtyard':1,'Residence Inn':1,'SpringHill Suites':1,'TownePlace Suites':1,
   'Marriott':1,'Sheraton':1,'Westin':1,'Renaissance':1,'JW Marriott':1,'Gaylord Hotels':1,'Four Points by Sheraton':1,'Delta Hotels':1,'Marriott Vacation Club':1,'Holiday Inn Express':1,'Holiday Inn':1,'Crowne Plaza':1,'Staybridge Suites':1,
-  'Holiday Inn Club Vacations':1,'InterContinental':1,'Hyatt Place':1,'Hyatt House':1,'Hyatt Regency':1,'Grand Hyatt':1,'Hyatt Vacation Club':1};
+  'Holiday Inn Club Vacations':1,'InterContinental':1,'Hyatt Place':1,'Hyatt House':1,'Hyatt Regency':1,'Grand Hyatt':1,'Hyatt Vacation Club':1,'Drury Inn & Suites':1,'Drury Plaza Hotel':1,'Drury Inn':1};
 function t69HPool(h){return !!T69H_POOL[h.brand];}
 function t69HPass(h,f){if(!f.ch[h.ch])return false;if(f.pl&&!t69HPool(h))return false;if(f.brand&&f.brand!==(h.ch+'|'+h.brand))return false;if(f.bf&&h.bf!=='Y')return false;if(f.kt&&h.kt!=='Y')return false;if(f.lv&&h.lv>f.lv)return false;
   if(f.mx){var n=(T69H.notes||{})[t69HKey(h)];if(n&&n.p!=null&&n.p>f.mx)return false;}return true;}
@@ -6657,6 +6767,7 @@ function t69HRateUrl(h,a,b,g){g=g||2;var A=a.split('-'),Bq=b.split('-'),e=encode
   if(h.ch===0&&h.ref)return 'https://www.hilton.com/en/book/reservation/rooms/?ctyhocn='+e(h.ref)+'&arrivalDate='+a+'&departureDate='+b+'&room1NumAdults='+g;
   if(h.ch===1&&h.ref)return 'https://www.marriott.com/reservation/availabilitySearch.mi?propertyCode='+e(h.ref)+'&fromDate='+A[1]+'/'+A[2]+'/'+A[0]+'&toDate='+Bq[1]+'/'+Bq[2]+'/'+Bq[0]+'&numberOfRooms=1&numberOfAdults='+g;
   if(h.ch===2&&h.ref)return 'https://www.hyatt.com/shop/rooms/'+e(h.ref)+'?checkinDate='+a+'&checkoutDate='+b+'&rooms=1&adults='+g+'&kids=0';
+  if(h.ch===4)return 'https://www.google.com/travel/search?q='+e(h.name+' '+(h.city||'')+' '+(h.st||'')+' '+a+' to '+b);
   if(h.ch===3){var mA=('0'+(+A[1]-1)).slice(-2)+A[0],mB=('0'+(+Bq[1]-1)).slice(-2)+Bq[0];
     return 'https://www.ihg.com/hotels/us/en/find-hotels/hotel-search?qDest='+e(h.name+(h.city?', '+h.city:'')+(h.st?', '+h.st:''))+'&qCiD='+(+A[2])+'&qCiMy='+mA+'&qCoD='+(+Bq[2])+'&qCoMy='+mB+'&qAdlt='+g+'&qChld=0&qRms=1';}
   return 'https://www.google.com/travel/search?q='+e(h.name+' '+(h.city||'')+' '+(h.st||''));}
@@ -6664,8 +6775,9 @@ function t69HPageUrl(h){if(h.url)return /^https?:/.test(h.url)?h.url:('https://w
   return 'https://www.google.com/search?q='+encodeURIComponent(h.name+' '+(h.city||'')+' '+(h.st||''));}
 window.t69HOpen=function(i,kind,a,b){var h=T69H.data&&T69H.data.list[i];if(!h)return;var f=t69HF();a=a||f.a;b=b||f.b;
   window.open(kind==='page'?t69HPageUrl(h):t69HRateUrl(h,a,b,f.g),'_blank','noopener');};
-function t69HBadges(h){return '<span class="t69hB" style="background:'+T69H_COL[h.ch]+'">'+T69H.data.chains[h.ch]+'</span> '+t69Esc(h.brand)
+function t69HBadges(h){var _cn=T69H.data.chains[h.ch],_same=String(h.brand).indexOf(_cn)===0;return '<span class="t69hB" style="background:'+T69H_COL[h.ch]+'">'+t69Esc(_same?h.brand:_cn)+'</span>'+(_same?'':' '+t69Esc(h.brand))
   +(h.bf==='Y'?' · <span title="Breakfast included (typical for this brand)">🍳 breakfast</span>':'')+(h.kt==='Y'?' · <span title="Kitchen or kitchenette in the room (typical for this brand)">🍽 kitchen</span>':(h.kt==='P'?' · 🍽 some':''))
+  +(h.ch===4?' · <span title="Drury: free hot breakfast every morning and the 5:30 Kickback (free hot food + drinks) every evening">\uD83C\uDF7B 5:30 Kickback</span>':'')
   +(t69HPool(h)?' · <span title="Most hotels of this brand have a pool \u2014 check the hotel">\uD83C\uDFCA pool (usually)</span>':'')
   +' · <span title="Price level of the brand: '+T69H_REF[h.lv]+' a night, typical">'+T69H_LVL[h.lv]+'</span>';}
 function t69HBtns(h,a,b,extra){var f=t69HF();a=a||f.a;b=b||f.b;var q="'"+a+"','"+b+"'";
@@ -6677,7 +6789,7 @@ function t69HPopup(h){var f=t69HF();return '<div class="t69hPop">'+t69HName(h)+'
   +'<div class="t69hSub">'+t69Esc([h.city,h.st].filter(Boolean).join(', '))+(h.ph?' · '+t69Esc(h.ph):'')+'</div>'+t69HNoteTxt(h)
   +t69HBtns(h,f.a,f.b,'<button class="t69t-btn" onclick="t69HAddRoute('+h.i+')" title="Saves it as a location and lets you pick where in the route it goes">\uD83D\uDEE3 Add to route</button><button class="t69t-btn" onclick="t69HAddLoc('+h.i+')" title="Adds it to your locations (category Hotel)">\uFF0B Location</button>')+'</div>';}
 /* ---------- the map layer ---------- */
-function t69HDraw(){if(!T69H.on||!T69H.data||!map)return;var f=t69HF(),bd=map.getBounds().pad(0.15),list=T69H.data.list,inV=[],cnt=[0,0,0,0];
+function t69HDraw(){if(!T69H.on||!T69H.data||!map)return;var f=t69HF(),bd=map.getBounds().pad(0.15),list=T69H.data.list,inV=[],cnt=T69H.data.chains.map(function(){return 0;});
   list.forEach(function(h){if(!bd.contains([h.lat,h.lng]))return;if(!t69HPass(h,f))return;inV.push(h);cnt[h.ch]++;});
   if(!T69H.rend){try{map.createPane('t69hotels');map.getPane('t69hotels').style.zIndex=450;}catch(e){}T69H.rend=L.canvas({pane:'t69hotels',padding:.2});}
   if(T69H.layer){try{map.removeLayer(T69H.layer);}catch(e){}}T69H.layer=L.layerGroup();
@@ -6740,10 +6852,12 @@ window.t69HToggle=function(){var p=document.getElementById('t69HPanel'),btn=docu
   p.querySelector('#t69HBack').onclick=function(){var b=T69H.back;if(b)map.setView(b.c,b.z);T69H.back=null;this.style.display='none';try{map.closePopup();}catch(e){}};
   t69HSheet(p);
   t69HLoad().then(function(){var f=t69HF();var B=p.querySelector('#t69HBody');B.style.color='';
+    /* v290: opening the panel starts at the next night that has no stay yet (not at the last search) */
+    if(f.auto!==0){try{var _nd=t69NextNeed();if(_nd){var _n=f.n||1,_b=new Date(_nd.a);_b.setDate(_b.getDate()+_n);f.a=t69HIso(_nd.a);f.b=t69HIso(_b);t69HFSave(f);}}catch(e){}}f.auto=null;t69HFSave(f);
     B.innerHTML='<div class="t69hF">'+t69HFilterHtml(f,false)
-      +'<div class="t69hLook"><b>Looking for</b> <input type="date" id="t69HA" value="'+f.a+'"><b id="t69HAw"></b> → <input type="date" id="t69HB" value="'+f.b+'"><b id="t69HBw"></b> · <input type="number" id="t69HG" min="1" max="8" value="'+f.g+'" style="width:46px"> guests</div><div class="t69hFoot">Tap a dot for rates with these dates. 🍳/🍽/🏊 and $ levels are typical per brand. Hotel list: '+t69Esc(T69H.data.built)+'.</div></div>'
+      +t69HStayPick(f)+'<div class="t69hLook"><b>Looking for</b> <input type="date" id="t69HA" value="'+f.a+'"><b id="t69HAw"></b> → <input type="date" id="t69HB" value="'+f.b+'"><b id="t69HBw"></b> · <input type="number" id="t69HG" min="1" max="8" value="'+f.g+'" style="width:46px"> guests</div><div class="t69hFoot">Tap a dot for rates with these dates. 🍳/🍽/🏊 and $ levels are typical per brand. Hotel list: '+t69Esc(T69H.data.built)+'.</div></div>'
       +'<div id="t69HList" class="t69hList"></div>';
-    t69HWireFilters(B,f,t69HDraw);
+    t69HWireFilters(B,f,t69HDraw);t69HWireStay(B);
     t69PairDates(B.querySelector('#t69HA'),B.querySelector('#t69HB'),1,B.querySelector('#t69HAw'),B.querySelector('#t69HBw'));
     var sv=function(){var f2=t69HF();f2.a=B.querySelector('#t69HA').value||f2.a;f2.b=B.querySelector('#t69HB').value||f2.b;f2.g=+B.querySelector('#t69HG').value||2;f.a=f2.a;f.b=f2.b;f.g=f2.g;t69HFSave(f);};
     ['#t69HA','#t69HB','#t69HG'].forEach(function(s){B.querySelector(s).addEventListener('change',sv);});
@@ -6787,14 +6901,15 @@ window.t69HNearDlg=function(segId,stopId){var F0=t69FindStop(segId,stopId);if(!F
   t69AddX(box,function(){D.ov.remove();});
   Promise.all([t69HLoad(),t69HNotes()]).then(function(){var f=t69HF(),sd=t69HStopDates(sg,st),a=sd?sd.a:f.a,b=sd?sd.b:f.b;
     var top=box.querySelector('#t69HNearTop');top.style.color='';
-    top.innerHTML='<div style="color:var(--muted);font-size:12px;margin-bottom:6px">'+(sd?(sd.next?'This stop is already a stay \u2014 rates for the <b>night after it</b> (Add to route uses these dates, change them in the stop if you stay longer): <b>':'Rates for this stop’s dates: <b>')+t69HShort(a)+' → '+t69HShort(b)+'</b>':'This stop has no dates yet — rates use the “Looking for” dates: <b>'+t69HShort(a)+' → '+t69HShort(b)+'</b>')+' · '+f.g+' guests. 🍳/🍽 and $ = typical per brand.</div>'+t69HFilterHtml(f,true);
+    var _nz=(sd&&!sd.next)?0:1,_n0=Math.max(1,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)),_a0=a;
+    top.innerHTML=(_nz?'<div id="t69HNw" style="margin:4px 0"><b style="font-size:12px">Nights</b> <select id="t69HNn" class="t69hSel" style="width:auto">'+[1,2,3,4,5,6,7].map(function(k){return '<option'+(k===_n0?' selected':'')+'>'+k+'</option>';}).join('')+'</select> <span style="color:var(--muted);font-size:11px">from '+t69HShort(a)+'</span></div>':'')+'<div style="color:var(--muted);font-size:12px;margin-bottom:6px">'+(sd?(sd.next?'This stop is already a stay \u2014 rates for the <b>night after it</b> (Add to route uses these dates, change them in the stop if you stay longer): <b data-dd="1">':'Rates for this stop’s dates: <b data-dd="1">')+t69HShort(a)+' → '+t69HShort(b)+'</b>':'This stop has no dates yet — rates use the “Looking for” dates: <b data-dd="1">'+t69HShort(a)+' → '+t69HShort(b)+'</b>')+' · '+f.g+' guests. 🍳/🍽 and $ = typical per brand.</div>'+t69HFilterHtml(f,true);
     var draw=function(){var L2=box.querySelector('#t69HNearList'),rows=[];T69H.data.list.forEach(function(h){if(!t69HPass(h,f))return;var d=t69Km(+st.lat,+st.lng,h.lat,h.lng);if(d<=f.km)rows.push({h:h,d:d});});
       var prq=function(h){var n=(T69H.notes||{})[t69HKey(h)];return n&&n.p!=null?n.p:1e9;};rows.sort(function(x,y){return f.so===1?(prq(x.h)-prq(y.h)||x.d-y.d):x.d-y.d;});var more=rows.length>80;rows=rows.slice(0,80);
       L2.innerHTML=rows.length?('<div style="font-size:12px;color:var(--muted);margin:8px 0 4px">'+(more?'Closest 80 shown':rows.length+' hotel'+(rows.length>1?'s':''))+' within '+f.km+' km</div>'+rows.map(function(o){var h=o.h;
           return '<div class="t69hRow"><div>'+t69HName(h)+' <span style="color:var(--muted);font-size:11px">'+o.d.toFixed(1)+' km · '+t69Esc([h.city,h.st].filter(Boolean).join(', '))+'</span></div><div class="t69hSub">'+t69HBadges(h)+'</div>'+t69HNoteTxt(h)
             +t69HBtns(h,a,b,'<button class="t69t-btn t69hUse" onclick="t69HAddRoute('+h.i+',\''+a+'\',\''+b+'\')" title="Saves it as a location and lets you pick where in the route it goes, with these dates">\uD83D\uDEE3 Add to route</button><button class="t69t-btn" onclick="t69HShowOnMap('+h.i+')" title="Show on the map">📍</button>')+'</div>';}).join(''))
         :'<div style="padding:14px 0;color:var(--muted)">No chain hotels within '+f.km+' km with these filters. Try a bigger distance.</div>';};
-    window._t69HNearRedraw=draw;t69HWireFilters(top,f,draw);draw();}).catch(function(e){box.querySelector('#t69HNearTop').innerHTML='⚠ '+t69Esc(e.message||String(e));});};
+    window._t69HNearRedraw=draw;t69HWireFilters(top,f,draw);var _nn=top.querySelector('#t69HNn');if(_nn)_nn.onchange=function(){var bb=new Date(_a0+'T12:00:00');bb.setDate(bb.getDate()+(+_nn.value));b=t69HIso(bb);var dd=top.querySelector('b[data-dd]');if(dd)dd.textContent=t69HShort(a)+' → '+t69HShort(b);draw();};draw();}).catch(function(e){box.querySelector('#t69HNearTop').innerHTML='⚠ '+t69Esc(e.message||String(e));});};
 window.t69HShowOnMap=function(i){var h=T69H.data&&T69H.data.list[i];if(!h)return;[].slice.call(document.body.children).forEach(function(el){if(el.style&&el.style.position==='fixed'&&(+el.style.zIndex||0)>=9000)el.remove();});
   if(!T69H.on)t69HToggle();setTimeout(function(){map.setView([h.lat,h.lng],14);setTimeout(function(){L.popup({maxWidth:330}).setLatLng([h.lat,h.lng]).setContent(t69HPopup(h)).openOn(map);},500);},300);};
 /* the hotel becomes a location + the 🏨 hotel entry of this stop (dates come from the stop) */
@@ -7818,7 +7933,10 @@ window.t69Renumber=function(){
 /* the last route stop of a segment together with its side trips/hotel, cut off the end */
 function t69SplitBlock(seg){var d=t69DriveIx(seg),last=d[d.length-1];return seg.stops.splice(last);}
 /* put a cut-off block at the start of the next segment; if that segment already starts with the same place, only add its side items after it */
-function t69PutBlock(nx,block){if(nx.stops.length&&t69SamePlace(nx.stops[0],block[0])){Array.prototype.splice.apply(nx.stops,[1,0].concat(block.slice(1)));}
+function t69PutBlock(nx,block){if(nx.stops.length&&t69SamePlace(nx.stops[0],block[0])){
+    /* v290: the copy at the start of the next segment stays and the moved stop is dropped — it must keep how we arrive (cruise / flight) and what was filled in */
+    var _tw=nx.stops[0],_b0=block[0];['arriveBy','cost','actual','pass','freeStay','noCost','mealsIn','cruiseFrom','cruiseOff','cruiseUntil','booked','extrasJson','code','srcEventId','autoPostsJson','plannedDate','visitedDate'].forEach(function(k){if((_tw[k]==null||_tw[k]===''||_tw[k]===false||_tw[k]===0)&&_b0[k]!=null&&_b0[k]!==''&&_b0[k]!==false&&_b0[k]!==0)_tw[k]=_b0[k];});
+    Array.prototype.splice.apply(nx.stops,[1,0].concat(block.slice(1)));}
   else Array.prototype.unshift.apply(nx.stops,block);}
 function t69SamePlace(a,b){if(!a||!b)return false;
  return Math.abs((+a.lat||0)-(+b.lat||0))<0.0002&&Math.abs((+a.lng||0)-(+b.lng||0))<0.0002;}
@@ -7983,6 +8101,8 @@ function t69InsertStop(si,pos,loc,kind){
  var wasLast=seg.stops.length?seg.stops[t69LastDriveIx(seg)]:null;
  var appended=!kind&&(pos===seg.stops.length);
  seg.stops.splice(pos,0,stop);
+ /* v290: a stop put between two cruise ports is a port of that cruise, not a drive */
+ if(!kind){var _p=null,_n=null;for(var _a=pos-1;_a>=0;_a--){if(!t69IsSideAt(seg,_a)){_p=seg.stops[_a];break;}}for(var _b=pos+1;_b<seg.stops.length;_b++){if(!t69IsSideAt(seg,_b)){_n=seg.stops[_b];break;}}if(_p&&_n&&_p.arriveBy==='cruise'&&_n.arriveBy==='cruise')stop.arriveBy='cruise';}
  var touched=[seg],moved=0,newSegs=0,i=si;
  if(appended&&wasLast){var nx=routeSegments[si+1];
   if(nx&&nx.stops&&nx.stops.length&&t69SamePlace(nx.stops[0],wasLast)){
@@ -8026,7 +8146,7 @@ function t69InsertBetween(si,loc){
  var handover=null;
  if(next&&next.stops&&next.stops.length){
   handover=t69SamePlace(next.stops[0],last)?next.stops[1]:next.stops[0];
-  if(handover){stops.push(t69CloneStop(handover));
+  if(handover){var _hc=t69CloneStop(handover);if(handover.arriveBy){_hc.arriveBy=handover.arriveBy;handover.arriveBy='';}stops.push(_hc);
    if(t69SamePlace(next.stops[0],last))next.stops.shift();}
  }
  var nseg={id:newSegId(),name:'',order:si+2,color:segColor(routeSegments.length),stops:stops};
