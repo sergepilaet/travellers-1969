@@ -1,5 +1,5 @@
 'use strict';
-/* Travellers 1969 — private access for Claude (v6, 26 Nov 2026)
+/* Travellers 1969 — private access for Claude (v7, 30 Nov 2026)
    One HTTPS function, protected by a long secret key (functions/.env → CLAUDE_KEY=…, never in GitHub).
    Read: only trips, locations, the public follower pages, stop codes, hotel notes and its own log
    (not the followers' email addresses, not the settings/keys in config).
@@ -9,11 +9,18 @@
    v4: one person's score can be removed from places of one region (op clearScore, only that score, other scores stay, old scores written to claudeLog) and put back (op setScores).
    v5: op setEpisodes writes the list of long YouTube episodes of ONE trip into the public document public/episodes (the follower site shows them). Only that document, only https YouTube links.
    v6: collection contacts (people who gave us tips / want to meet): readable, and op setContacts creates or updates contacts (merge by id, only known fields, never deletes).
+   v7 (30 Nov 2026): Claude also gets the full trip-editing set that ChatGPT has (shared code in gpt_access.js):
+       route, segment, tripInfo, places, place, backups, addStop, moveStop, reorderStops, deleteStop, addSegment, deleteSegment,
+       restoreBackup, addPlace, patchPlace, trashPlace, restorePlace, and patchFull (= any fields incl. lists/maps + remove).
+       All v1–v6 operations stay exactly as they were. Log lines of these operations carry by:"claude".
    Before the first change (and then at most every 30 minutes) a backup of the whole trip is saved in
    trips/<trip>/backups — the planner shows it under ⋯ More → Backups. Every change is written to claudeLog. */
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
+const shared = require('./gpt_access.js').shared;   /* v7: the shared trip-editing operations */
+const SHARED = { route: 1, segment: 1, tripInfo: 1, places: 1, place: 1, backups: 1, addStop: 1, moveStop: 1, reorderStops: 1, deleteStop: 1,
+  addSegment: 1, deleteSegment: 1, restoreBackup: 1, addPlace: 1, patchPlace: 1, trashPlace: 1, restorePlace: 1 };
 
 const READ_OK = /^(trips|locations|locationsTrash|public|socialCodes|hotelNotes|contacts|claudeLog)(\/|$)/;
 const WRITE_OK = /^trips\/[^/]+(\/segments\/[^/]+(\/stops\/[^/]+)?)?$/;
@@ -77,13 +84,14 @@ async function autoBackup(db, trip) {
   return backup(db, trip, 'auto: before a change by Claude');
 }
 async function log(db, entry) {
-  try { await db.collection('claudeLog').add(Object.assign({ at: new Date().toISOString() }, entry)); } catch (e) { console.error('claudeLog', e); }
+  try { await db.collection('claudeLog').add(Object.assign({ at: new Date().toISOString(), by: 'claude' }, entry)); } catch (e) { console.error('claudeLog', e); }
 }
 
 async function handle(db, b) {
   const op = String(b.op || '');
   switch (op) {
-    case 'ping': return { ok: true, time: new Date().toISOString(), v: 6 };
+    case 'ping': return { ok: true, time: new Date().toISOString(), v: 7 };
+    case 'patchFull': return shared(db, 'patch', b, 'claude');
     case 'trips': {
       const docs = (await db.collection('trips').get()).docs;
       return { trips: docs.map(d => { const x = d.data() || {}; return { id: d.id, name: x.name || '', code: x.code || '', archived: !!x.archived, publicOn: !!x.publicOn, publicSlug: x.publicSlug || '' }; }) };
@@ -249,7 +257,9 @@ async function handle(db, b) {
       const q = await db.collection('claudeLog').orderBy('at', 'desc').limit(lim).get();
       return { log: q.docs.map(d => plain(d.data())) };
     }
-    default: throw new Error('unknown op: ' + op + ' (ping, trips, dump, get, list, backup, patch, setDates, trashLocs, restoreLocs, clearScore, setScores, setEpisodes, setContacts, log)');
+    default:
+      if (SHARED[op]) return shared(db, op, b, 'claude');
+      throw new Error('unknown op: ' + op + ' (ping, trips, dump, get, list, backup, patch, patchFull, setDates, trashLocs, restoreLocs, clearScore, setScores, setEpisodes, setContacts, log, ' + Object.keys(SHARED).join(', ') + ')');
   }
 }
 

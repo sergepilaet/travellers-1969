@@ -1022,3 +1022,4 @@ exports.socialPlace=functions.region(REGION).runWith({secrets:['OPUS_KEY'],timeo
     return {success:true,added:r.added||0};}catch(e){console.error(e);return {success:false,message:String(e.message||e)};}});
 
 exports.claudeAccess=require('./claude_access.js').claudeAccess;
+exports.gptAccess=require('./gpt_access.js').gptAccess;
