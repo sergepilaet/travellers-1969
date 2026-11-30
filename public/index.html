@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v291  (Rest/work day per day in the stay, daysOff field)
+     Version : v292  (hotel price button, work/rest day colours)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2015,12 +2015,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v291</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v292</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v291</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v292</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2488,7 +2488,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v291</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v292</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -4587,7 +4587,7 @@ function t69OvWeeks(){var stays=t69OvStays();if(!stays.length)return {weeks:[],s
   for(var m=w0;m<=mx;m=t69AddDays(m,7)){var wk={mon:m,items:[],segStarts:[],cost:0},end=t69AddDays(m,6);
     stays.forEach(function(x){if(x.b<m||x.a>end)return;var c0=Math.max(0,t69DDiff(m,x.a)),c1=Math.min(6,t69DDiff(m,x.b));wk.items.push({x:x,c0:c0,c1:c1,cutL:x.a<m,cutR:x.b>end});
       t69OvSides(x,m).forEach(function(sd){wk.items.push({x:x,side:sd.k,svis:sd.vis,inh:sd.inh,c0:sd.c0,c1:sd.c1,cutL:false,cutR:false});});
-      t69OvExtras(x,m).forEach(function(e){wk.items.push({x:x,side:e.k,ex:1,rest:e.rest,c0:e.c0,c1:e.c1,cutL:false,cutR:false});});
+      t69OvExtras(x,m).forEach(function(e){wk.items.push({x:x,side:e.k,ex:1,rest:e.rest,xt:e.xt,c0:e.c0,c1:e.c1,cutL:false,cutR:false});});
       if(x.a>=m&&x.a<=end&&(x.i===0||(x.seg.stops[0]===x.st)))wk.segStarts.push(x.seg);});
     for(var d=0;d<7;d++){var day=t69AddDays(m,d);if(day<t69Day0(mn)||day>t69Day0(mx))continue;var k=day.toDateString();wk.cost+=(costByDay[k]||0)+(_cz[k]?0:food);if(day<t69Day0(mx)&&!cov[k])wk.cost+=avg;}
     /* lanes */
@@ -4610,9 +4610,10 @@ function t69OvHtml(print,opt){opt=opt||{};var W=t69OvWeeks(),weeks=W.weeks,showC
   weeks.forEach(function(wk){if(!wk.items.length){emptyRun.push(wk.mon);return;}flushEmpty();
     var hh='<div class="t69ovW" style="grid-template-rows:repeat('+wk.lanes+','+LH+'px)">'
       +'<div class="t69ovH" style="grid-row:1/span '+wk.lanes+'"><b>'+t69OvWeekLabel(wk.mon)+'</b>'+wk.segStarts.map(function(sg){return '<span class="t69ovS">Segment '+(routeSegments.indexOf(sg)+1)+(sg.customLabel?' \u00b7 '+t69Esc(sg.customLabel):'')+'</span>';}).join('')+'</div>';
-    for(var d=0;d<7;d++)hh+='<div class="t69ovD" style="grid-column:'+(d+2)+';grid-row:1/span '+wk.lanes+'"></div>';
+    var _xd=t69OvDayTypes(wk.items);
+    for(var d=0;d<7;d++)hh+='<div class="t69ovD'+(_xd[d]?' t69ovDX_'+_xd[d]:'')+'" style="grid-column:'+(d+2)+';grid-row:1/span '+wk.lanes+'"></div>';
     wk.items.forEach(function(it){var x=it.x,col=t69OvCol(x.st);
-      if(it.side){var kd=t69SideDays(x.seg,it.side);hh+='<div class="t69ovB t69ovSd'+(it.ex?' t69ovEx':'')+(it.rest?' t69ovRest':'')+(it.svis?' vis':'')+(it.inh?' inh':'')+'" title="'+t69Esc('↳ '+(it.side.name||'')+' · side trip from '+(x.st.name||'')+(it.inh?' · no day chosen yet':(kd>1?' · '+kd+' days':'')))+'" data-s="'+x.seg.id+'|'+it.side.id+'" style="grid-column:'+(it.c0+2)+'/'+(it.c1+3)+';grid-row:'+(it.lane+1)+';--sc:'+t69OvSideCol(it.side)+'">'+(it.ex?'':t69OvNo(x,it.side))+(it.svis?'✓ ':'')+t69Esc(it.side.name||'')+(it.inh?' <span class="k">(no day yet)</span>':'')+'</div>';return;}
+      if(it.side){var kd=t69SideDays(x.seg,it.side);hh+='<div class="t69ovB t69ovSd'+(it.ex?' t69ovEx':'')+(it.rest?' t69ovRest t69ovX_'+it.xt:'')+(it.svis?' vis':'')+(it.inh?' inh':'')+'" title="'+t69Esc('↳ '+(it.side.name||'')+' · side trip from '+(x.st.name||'')+(it.inh?' · no day chosen yet':(kd>1?' · '+kd+' days':'')))+'" data-s="'+x.seg.id+'|'+it.side.id+'" style="grid-column:'+(it.c0+2)+'/'+(it.c1+3)+';grid-row:'+(it.lane+1)+';--sc:'+t69OvSideCol(it.side)+'">'+(it.ex?'':t69OvNo(x,it.side))+(it.svis?'✓ ':'')+t69Esc(it.side.name||'')+(it.inh?' <span class="k">(no day yet)</span>':'')+'</div>';return;}
       var cls='t69ovB'+(x.vis?' vis':'')+(x.est?' est':'')+(it.cutL?' cl':'')+(it.cutR?' cr':'');
       var tip=t69OvLabel(x)+' · '+(x.est?'≈ ':'')+x.a.getDate()+' '+T69_MON[x.a.getMonth()]+(t69DDiff(x.a,x.b)?(' → '+x.b.getDate()+' '+T69_MON[x.b.getMonth()]):'')+(x.kids.length?(' · + '+x.kids.map(function(k){return k.name;}).join(', ')):'');
       var sc=t69OvSideCount(x),tg='',pt='';if(sc.u&&!it.cutL&&!window._t69OvAllU){if(opt.paper)pt=' <span class="k">· +'+sc.u+' side trip'+(sc.u>1?'s':'')+' without a day</span>';else{var op=!!(window._t69OvOpen||{})[x.seg.id+'|'+x.st.id];
@@ -4706,11 +4707,12 @@ function t69OvMonthHtml(y,mo,opt){opt=opt||{};var stays=t69OvStays(),first=new D
   for(var m=t69Monday(first);m<=last;m=t69AddDays(m,7)){var end=t69AddDays(m,6),items=[];
     stays.forEach(function(x){if(x.b<m||x.a>end)return;items.push({x:x,c0:Math.max(0,t69DDiff(m,x.a)),c1:Math.min(6,t69DDiff(m,x.b)),cutL:x.a<m,cutR:x.b>end});
       t69OvSides(x,m).forEach(function(sd){items.push({x:x,side:sd.k,svis:sd.vis,inh:sd.inh,c0:sd.c0,c1:sd.c1});});
-      t69OvExtras(x,m).forEach(function(e){items.push({x:x,side:e.k,ex:1,rest:e.rest,c0:e.c0,c1:e.c1});});});
+      t69OvExtras(x,m).forEach(function(e){items.push({x:x,side:e.k,ex:1,rest:e.rest,xt:e.xt,c0:e.c0,c1:e.c1});});});
     var nl=Math.max(t69OvLanes(items),opt.print?2:3),hh='<div class="t69moW" data-w="'+t69OvIso(m)+'" style="grid-template-rows:'+(opt.print?16:20)+'px repeat('+nl+','+LH+'px) minmax(0,1fr)">';
-    for(var d=0;d<7;d++){var day=t69AddDays(m,d),out=day.getMonth()!==mo;hh+='<div class="t69moD'+(out?' out':'')+(+day===+today?' td':'')+'" style="grid-column:'+(d+1)+';grid-row:1/-1"><span class="n">'+day.getDate()+(day.getDate()===1&&out?' '+T69_MON[day.getMonth()]:'')+'</span></div>';}
+    var _xd=t69OvDayTypes(items);
+    for(var d=0;d<7;d++){var day=t69AddDays(m,d),out=day.getMonth()!==mo;hh+='<div class="t69moD'+(out?' out':'')+(+day===+today?' td':'')+(_xd[d]?' t69ovDX_'+_xd[d]:'')+'" style="grid-column:'+(d+1)+';grid-row:1/-1"><span class="n">'+day.getDate()+(day.getDate()===1&&out?' '+T69_MON[day.getMonth()]:'')+'</span></div>';}
     items.forEach(function(it){var x=it.x;
-      if(it.side){hh+='<div'+((!it.ex&&!opt.print)?' draggable="true"':'')+' class="t69ovB t69ovSd'+(it.ex?' t69ovEx':'')+(it.rest?' t69ovRest':'')+(it.svis?' vis':'')+(it.inh?' inh':'')+'" title="'+t69Esc('\u21b3 '+(it.side.name||'')+' \u00b7 side trip from '+(x.st.name||'')+(it.inh?' \u00b7 no day chosen yet':''))+'" data-s="'+x.seg.id+'|'+it.side.id+'" style="grid-column:'+(it.c0+1)+'/'+(it.c1+2)+';grid-row:'+(it.lane+2)+';--sc:'+t69OvSideCol(it.side)+'">'+(it.ex?'':t69OvNo(x,it.side))+(it.svis?'\u2713 ':'')+t69Esc(it.side.name||'')+'</div>';return;}
+      if(it.side){hh+='<div'+((!it.ex&&!opt.print)?' draggable="true"':'')+' class="t69ovB t69ovSd'+(it.ex?' t69ovEx':'')+(it.rest?' t69ovRest t69ovX_'+it.xt:'')+(it.svis?' vis':'')+(it.inh?' inh':'')+'" title="'+t69Esc('\u21b3 '+(it.side.name||'')+' \u00b7 side trip from '+(x.st.name||'')+(it.inh?' \u00b7 no day chosen yet':''))+'" data-s="'+x.seg.id+'|'+it.side.id+'" style="grid-column:'+(it.c0+1)+'/'+(it.c1+2)+';grid-row:'+(it.lane+2)+';--sc:'+t69OvSideCol(it.side)+'">'+(it.ex?'':t69OvNo(x,it.side))+(it.svis?'\u2713 ':'')+t69Esc(it.side.name||'')+'</div>';return;}
       var sc=t69OvSideCount(x),tg='',pt='';if(sc.u&&!it.cutL&&!window._t69OvAllU){if(opt.print)pt=' <span class="k">\u00b7 +'+sc.u+' side trip'+(sc.u>1?'s':'')+'</span>';else{var op=!!(window._t69OvOpen||{})[x.seg.id+'|'+x.st.id];
         tg='<button class="t69ovT in" data-t="'+x.seg.id+'|'+x.st.id+'" title="Side trips without a day: show them under this stay">'+(op?'\u25be':'\u25b8')+sc.u+'</button>';}}
       hh+='<div class="t69ovB'+(x.vis?' vis':'')+(it.cutL?' cl':'')+(it.cutR?' cr':'')+'" title="'+t69Esc(t69OvLabel(x))+'" data-s="'+x.seg.id+'|'+x.st.id+'" style="grid-column:'+(it.c0+1)+'/'+(it.c1+2)+';grid-row:'+(it.lane+2)+';--c:'+t69OvCol(x.st)+'">'
@@ -5825,7 +5827,7 @@ window.t69WorkDlg=function(){var D=t69CapBox(560),box=D.box,inp='background:var(
 
 window.t69RouteStopRow=function(loc){var h=t69StopOf(loc);if(!h)return '';var n=t69Posts(h.st).length,v=h.st.visitedDate;
   return '<div class="d-row" style="flex-direction:column;align-items:stretch;gap:4px"><strong>On your route \u00b7 stop '+t69StopNo(h.seg,h.i)+'</strong>'
-    +'<button class="t69t-btn" style="align-self:flex-start" onclick="t69StopSheet('+h.si+','+h.i+')">'+(v?'\u2705 Visited '+t69ShortD(v):'\u2B1C Not visited yet')+(n?' \u00b7 \uD83D\uDD17 '+n:'')+'</button></div>';};
+    +'<button class="t69t-btn" style="align-self:flex-start" onclick="t69StopSheet('+h.si+','+h.i+')">'+(v?'\u2705 Visited '+t69ShortD(v):'\u2B1C Not visited yet')+(n?' \u00b7 \uD83D\uDD17 '+n:'')+'</button>'+(t69HotelBtns(h.seg,h.st,'t69t-btn')?'<div style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start">'+t69HotelBtns(h.seg,h.st,'t69t-btn')+'</div>':'')+'</div>';};
 function t69SsSnap(box){return [].slice.call(box.querySelectorAll('input,select,textarea')).filter(function(el){return el.id!=='t69SsUrl'&&el.id!=='t69SsLbl';}).map(function(el){return el.type==='checkbox'||el.type==='radio'?(el.checked?1:0):el.value;}).join('|');}
 window.t69StopSheet=function(si,i){
   var sg=routeSegments[si],st=sg&&sg.stops[i];if(!st)return;
@@ -5844,7 +5846,7 @@ window.t69StopSheet=function(si,i){
     +'<div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap">'+(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsPlus" title="One more night here: the departure moves one day later and the new day is marked as a rest day">\uD83C\uDF19 +1 night (rest day)</button>':'')+(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsDay" title="Day trips from this stop: ski areas, outings, anything near">\uD83C\uDFD4 Plan day trips from '+t69Esc(st.name||'here')+'</button>':'')
     +(st.sideKind==='hotel'&&t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsMkBase" style="border-color:#10B981" title="The hotel becomes the route stop; the town and the outings become side trips from the hotel">\uD83C\uDFE8 Make this hotel a normal route stop</button>':'')
     +(!t69IsSideAt(sg,i)?'<button class="t69t-btn" id="t69SsChain" title="Hilton · Marriott · Hyatt · IHG · Drury near this stop, with rates for its dates">\uD83C\uDFE8 Chain hotels near here</button>':'')
-    +(st.sideKind!=='trip'?'<button class="t69t-btn" id="t69SsStay" title="Booking sites with the town and the dates of this stay filled in">\uD83D\uDECF Find a place to stay</button>':'')+'</div>'
+    +(st.sideKind!=='trip'?'<button class="t69t-btn" id="t69SsStay" title="Booking sites with the town and the dates of this stay filled in">\uD83D\uDECF Find a place to stay</button>':'')+(st.sideKind!=='trip'||st.sideKind==='hotel'?t69HotelBtns(sg,st,'t69t-btn'):'')+'</div>'
     +(function(){if(i>0)return '';var pf=t69PrevRoute(sg,0);if(!pf)return '';
       return '<div style="margin-bottom:12px">How do we get here from <b>'+t69Esc(pf.name||'')+'</b> (end of the previous segment)? '
         +'<label style="cursor:pointer;margin-left:6px"><input type="radio" name="t69SsHow" value=""'+(st.arriveBy!=='fly'&&st.arriveBy!=='cruise'?' checked':'')+'> 🚗 Drive</label>'
@@ -6731,15 +6733,23 @@ window.t69PlusNight=function(sg,st){try{
   toast('\uD83C\uDF19 +1 night \u2014 departure '+f2(nd)+(booked?' \u00b7 \u26A0 booked: change the reservation':''));
  }catch(e){toast('\u274C '+(e.message||e));}};
 /* overview chips: the extras of a stay and of its side trips, on their days */
+function t69OvDayTypes(items){var r={};items.forEach(function(it){if(!it.ex||!it.rest)return;for(var c=it.c0;c<=it.c1;c++){if(!r[c]||it.xt==='work')r[c]=it.xt;}});return r;}
+function t69OvXName(e){if(e.t==='work')return '\uD83D\uDCBB Work day \u00b7 '+(e.who==='els'?'Els':e.who==='serge'?'Serge':'both of us')+(e.h?' \u00bd '+(e.h==='am'?'AM':'PM'):'');if(e.t==='rest')return '\uD83D\uDE34 Rest day'+(e.h?' \u00bd '+(e.h==='am'?'AM':'PM'):'');if(e.t==='buffer')return '\uD83D\uDEDF Buffer day';return t69XLabel(e);}
 function t69OvExtras(x,m){var out=[],end=t69AddDays(m,6),sg=x.seg,list=[x.st];for(var j=x.i+1;j<sg.stops.length&&t69IsSideAt(sg,j);j++)list.push(sg.stops[j]);
-  list.forEach(function(st){t69Extras(st).forEach(function(e){var a=t69PD(e.a),b=t69PD(e.b)||a;if(!a||b<m||a>end)return;out.push({rest:t69XIsRest(e.t),k:{id:st.id,name:t69XLabel(e)},c0:Math.max(0,t69DDiff(m,a)),c1:Math.min(6,t69DDiff(m,b))});});});return out;}
+  list.forEach(function(st){t69Extras(st).forEach(function(e){var a=t69PD(e.a),b=t69PD(e.b)||a;if(!a||b<m||a>end)return;out.push({rest:t69XIsRest(e.t),xt:e.t,k:{id:st.id,name:t69OvXName(e)},c0:Math.max(0,t69DDiff(m,a)),c1:Math.min(6,t69DDiff(m,b))});});});return out;}
 /* planned cost per day (week/month totals) */
 function t69XDayCosts(add){try{(routeSegments||[]).forEach(function(sg){(sg.stops||[]).forEach(function(st){t69Extras(st).forEach(function(e){var a=t69PD(e.a);if(a&&e.p)add(t69Day0(a).toDateString(),+e.p);});});});}catch(e){}}
 var T69X_CSS='.t69xBox{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:0 0 12px}.t69xRow{display:grid;grid-template-columns:1fr auto auto auto auto;gap:6px;align-items:center;border-top:1px solid var(--border);padding:5px 0;margin-top:4px;font-size:12.5px}'
  +'.t69xRow .t69t-btn{font-size:11px;padding:2px 7px}.t69xW{color:var(--muted);font-size:11.5px}.t69xP{font-weight:600}.t69xN{grid-column:1/-1;color:var(--muted);font-size:11px}'
  +'.t69xDw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.t69xDay{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:11.5px;cursor:pointer}.t69xDay span{font-size:15px;line-height:1.2}.t69xDay.rest{background:rgba(148,163,184,.25);border-color:#94a3b8}.t69xDay.work{background:rgba(56,189,248,.22);border-color:#38bdf8}.t69xF{display:grid;grid-template-columns:70px 1fr;gap:8px 10px;align-items:center;margin:12px 0 6px;font-size:13px}.t69xF>label{color:var(--muted);font-size:12px}'
  +'.t69ovB.t69ovSd.t69ovEx.t69ovRest{border:1.5px dotted #94a3b8;border-left:3px solid #94a3b8;background:color-mix(in srgb,#94a3b8 18%,transparent);color:var(--muted)}.ovpage .t69ovB.t69ovSd.t69ovEx.t69ovRest{background:#eceff3;border-style:solid}'
- +'.t69ovB.t69ovSd.t69ovEx{border:1.5px dotted #10B981;border-left:3px solid #10B981;background:color-mix(in srgb,#10B981 14%,transparent)}.ovpage .t69ovB.t69ovSd.t69ovEx{background:#e3f7ef;border-style:solid}';
+ +'.t69ovB.t69ovSd.t69ovEx{border:1.5px dotted #10B981;border-left:3px solid #10B981;background:color-mix(in srgb,#10B981 14%,transparent)}.ovpage .t69ovB.t69ovSd.t69ovEx{background:#e3f7ef;border-style:solid}'
+ +'.t69ovB.t69ovSd.t69ovEx.t69ovRest.t69ovX_work{border:1.5px solid #38bdf8;border-left:4px solid #38bdf8;background:color-mix(in srgb,#38bdf8 30%,transparent);color:var(--text);font-weight:600}.ovpage .t69ovB.t69ovSd.t69ovEx.t69ovRest.t69ovX_work{background:#cfeaf9;border-color:#2b8fc4;color:#0b3552}'
+ +'.t69ovB.t69ovSd.t69ovEx.t69ovRest.t69ovX_rest{border:1.5px solid #a78bfa;border-left:4px solid #a78bfa;background:color-mix(in srgb,#a78bfa 24%,transparent);color:var(--text)}.ovpage .t69ovB.t69ovSd.t69ovEx.t69ovRest.t69ovX_rest{background:#e6defb;border-color:#7c5fd6;color:#2d1a66}'
+ +'.t69ovB.t69ovSd.t69ovEx.t69ovRest.t69ovX_buffer{border-color:#94a3b8}'
+ +'.t69moD.t69ovDX_work,.t69ovD.t69ovDX_work{background:color-mix(in srgb,#38bdf8 13%,transparent)}.t69moD.t69ovDX_rest,.t69ovD.t69ovDX_rest{background:color-mix(in srgb,#a78bfa 13%,transparent)}.t69moD.t69ovDX_buffer,.t69ovD.t69ovDX_buffer{background:color-mix(in srgb,#94a3b8 14%,transparent)}'
+ +'.ovpage .t69moD.t69ovDX_work,.ovpage .t69ovD.t69ovDX_work{background:#e3f3fb;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ovpage .t69moD.t69ovDX_rest,.ovpage .t69ovD.t69ovDX_rest{background:#efeafc;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ovpage .t69moD.t69ovDX_buffer,.ovpage .t69ovD.t69ovDX_buffer{background:#eceff3;-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+
 (function(){try{var s=document.createElement('style');s.textContent=T69X_CSS;document.head.appendChild(s);}catch(e){}})();
 /* ===== v248: 🏨 Chain hotels — Hilton · Marriott · Hyatt · IHG · Drury (US + Canada), one offline file /data/chain_hotels_v3.json ===== */
 var T69H={data:null,loading:null,layer:null,rend:null,notes:null,notesLoading:null,on:false,shown:[]};
@@ -6782,6 +6792,27 @@ window.t69HPriceSave=function(i,a,b){var h=T69H.data&&T69H.data.list[i];if(!h)re
   T69H.notes=T69H.notes||{};if(v)T69H.notes[k]=v;else delete T69H.notes[k];var o={};o[k]=v?JSON.stringify(v):'';
   fsPatch('hotelNotes/all',o,true).then(function(){toast(v?'💲 $'+v.p+' saved for '+h.name:'Price removed');}).catch(function(){toast('⚠ Could not save the price');});
   t69HEnsure();if(T69H.on)t69HDraw();try{if(window._t69HNearRedraw&&document.getElementById('t69HNearList'))window._t69HNearRedraw();}catch(e){}};
+/* ===== v292: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
+function t69HotelIsh(st){if(!st)return false;if(/^\s*(home|thuis)\b/i.test(st.name||''))return false;var L=null;try{L=t69StopLoc(st);}catch(e){}
+  if(!t69IsLodging(st,L))return false;var c=String((L&&L.category)||st.category||'')+' '+String(st.name||'');return st.sideKind==='hotel'||/hotel|motel|\binn\b|lodg|suites|resort|b&b|bed and breakfast/i.test(c);}
+function t69HotelDates(seg,st){var r=null;try{r=t69StopDR(seg,st);}catch(e){}var a=r&&t69PD(r.arrivalDate),b=r&&t69PD(r.departureDate);if(!a)return null;a=t69Day0(a);b=b?t69Day0(b):null;if(!b||b<=a)b=t69AddDays(a,1);
+  return {a:t69HIso(a),b:t69HIso(b),n:t69DDiff(a,b)};}
+function t69HotelMatch(st){var d=T69H.data;if(!d||!d.list||st.lat==null||st.lng==null)return null;var best=null,bd=0.45,la=+st.lat,lo=+st.lng,kx=Math.cos(la*Math.PI/180)*111.32;
+  for(var k=0;k<d.list.length;k++){var h=d.list[k];var dy=(h.lat-la)*110.57;if(dy>bd||dy<-bd)continue;var dx=(h.lng-lo)*kx,q=Math.sqrt(dx*dx+dy*dy);if(q<bd){bd=q;best=h;}}
+  return best;}
+function t69HotelBtns(seg,st,cls){if(!t69HotelIsh(st))return '';var dd=t69HotelDates(seg,st);try{t69HLoad().catch(function(){});}catch(e){}
+  var lab=dd?(t69HShort(dd.a)+' → '+t69HShort(dd.b)+' · '+dd.n+(dd.n===1?' night':' nights')):'no dates yet';
+  var a='t69HotelPriceGo(\''+seg.id+'\',\''+st.id+'\',';
+  return '<button class="'+cls+'" onclick="'+a+'\'brand\')" title="The hotel’s own booking page (or Google Hotels) with the dates of this stay filled in">💲 Price for these dates<span style="display:block;font-weight:400;font-size:10px;opacity:.8">'+t69Esc(lab)+'</span></button>'
+    +'<button class="'+cls+'" onclick="'+a+'\'google\')" title="Compare all booking sites for this hotel and these dates">🔎 Google Hotels</button>';}
+window.t69HotelPriceGo=function(segId,stopId,kind){var sg=null,st=null;(routeSegments||[]).forEach(function(g){if(g.id===segId)(g.stops||[]).forEach(function(x){if(x.id===stopId){sg=g;st=x;}});});if(!st)return;
+  var dd=t69HotelDates(sg,st);if(!dd){toast('Give this stay an arrival and departure date first');}
+  var a=dd?dd.a:'',b=dd?dd.b:'',nm=String(st.name||'')+(st.state?' '+st.state:''),e=encodeURIComponent;
+  var g='https://www.google.com/travel/search?q='+e(nm+(dd?' '+a+' to '+b:''));var url=g;
+  if(kind==='brand'){var m=t69HotelMatch(st);if(m&&dd)url=t69HRateUrl(m,a,b,2);
+    else{var L=null;try{L=t69StopLoc(st);}catch(x){}var w=L&&L.website&&L.website!=='N/A'?L.website:'';if(!m&&w&&/^https?:/i.test(w)){url=g;}}}
+  window.open(url,'_blank','noopener');};
+/* ===== end v292 hotel price ===== */
 function t69HShort(iso){var p=String(iso||'').split('-');return p.length===3?((+p[2])+' '+T69_MON[+p[1]-1]):'';}
 /* ---------- links: the chain's own booking page with our dates ---------- */
 function t69HRateUrl(h,a,b,g){g=g||2;var A=a.split('-'),Bq=b.split('-'),e=encodeURIComponent;
@@ -8297,6 +8328,7 @@ function t69StopPopup(seg,si,st,i){
   var notes=String((L&&L.notes)||'').replace(/\\n/g,'\n').split('\n').slice(0,3).join('<br>');
   if(notes)h+='<div class="pu-notes">'+notes+'</div>';
   if(L&&L.website&&L.website!=='N/A')h+='<a class="pu-link" href="'+L.website+'" target="_blank">\uD83D\uDD17 '+L.website.replace(/https?:\/\/(www\.)?/,'').split('/')[0]+'</a>';
+  var _hb=t69HotelBtns(seg,st,'pu-btn');if(_hb)h+='<div class="pu-actions">'+_hb+'</div>';
   var _np=t69Posts(st).length;
   h+='<div class="pu-actions">'
     +'<button class="pu-btn" onclick="t69StopSheetById(\''+seg.id+'\',\''+st.id+'\')">'+(st.visitedDate?'\u2705':'\u2B1C')+' Visited'+(_np?' \u00b7 \uD83D\uDD17 '+_np:'')+'</button>'
