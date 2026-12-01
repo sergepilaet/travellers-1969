@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v295  (hotel price button, work/rest day colours)
+     Version : v296  (hotel price button, work/rest day colours)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -360,7 +360,7 @@ body.t69-full #btnFull{background:var(--accent);color:#0D1B2E;font-weight:700}
   .map-search-bar{top:8px;left:8px;right:8px;transform:none;width:auto;min-width:0;max-width:calc(100% - 16px)}
   .map-toggle{top:56px;bottom:auto;left:8px;right:8px;flex-direction:row;border-radius:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:calc(100vw - 16px)}
   .map-toggle .mt-btn{flex:0 0 auto;font-size:11px;padding:7px 9px}
-  .map-toggle .mt-t{display:none}.map-toggle #btnChains,.map-toggle #btnCarwash,.map-toggle #btnDrone{font-size:15px;padding:4px 9px}
+  .map-toggle .mt-t{display:none}.map-toggle #btnChains,.map-toggle #btnCarwash{font-size:15px;padding:4px 9px}
   .map-toggle #t69MapSel{width:94px}.map-toggle #t69TempSel{width:100px!important}
   #t69StyleGroup>span:first-child{display:none}
   .mt-btn{padding:6px 9px;font-size:10px;white-space:nowrap}
@@ -2015,12 +2015,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v295</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v296</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v295</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v296</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2198,7 +2198,7 @@ function signIn(){
         <option value="detail">🔍 Detail (OpenStreetMap)</option><option value="satellite">🛰 Satellite</option></select>
       <div class="mt-div"></div>
       <select id="t69TempSel" class="mt-sel" onchange="t69LayerSet(this.value)" title="Colour the route: temperatures, or the route per month" style="width:112px">
-        <option value="off">🎨 Colours off</option><option value="max">🌡 Day max</option><option value="min">🌡 Night min</option><option value="mon:all">🗓 All months</option></select>
+        <option value="off">🎨 Colours off</option><option value="max">🌡 Day max</option><option value="min">🌡 Night min</option><option value="mon:all">🗓 All months</option><option value="drone">🛸 Drone</option></select>
       <div class="mt-div"></div>
       <span class="t69oldLayerBtns" style="display:none">
       <button class="mt-btn active" id="btnRoad" onclick="setLayer('road')">🗺 Map</button>
@@ -2222,7 +2222,6 @@ function signIn(){
       <button class="mt-btn" id="btnChains" onclick="t69HToggle()" title="Hilton · Marriott · Hyatt · IHG · Drury hotels on the map">🏨<span class="mt-t"> Chains</span></button>
       <button class="mt-btn" id="btnPeople" onclick="t69pMapToggle()" title="People who want to meet us or gave tips (town points)">👤<span class="mt-t"> People</span></button>
       <button class="mt-btn" id="btnCarwash" onclick="t69CToggle()" title="Car wash chains on the map (Mister Car Wash)">🚗<span class="mt-t"> Car wash</span></button>
-      <button class="mt-btn" id="btnDrone" onclick="t69DToggle()" title="Drone map (under 249 g): where drones are not allowed — national parks, airports, military sites">🛸<span class="mt-t"> Drone</span></button>
     </div>
     <div class="route-strip hidden" id="routeStrip">
       <div class="rs-item" id="rsAll" onclick="quickFilter('all')"><span id="rsFiltered">—</span><div class="rs-lbl">Filtered</div></div>
@@ -2489,7 +2488,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v295</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v296</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -5187,11 +5186,11 @@ function t69MClear(){try{t69ArrowsSet(null);}catch(e){}if(T69M.labGrp){try{map.r
 function t69MMonthKeys(){var out={};try{var SD=t69TStopDates();SD.forEach(function(k){[k.a,k.d].forEach(function(d){if(d)out[t69MKeyD(d)]=1;});});}catch(e){}return Object.keys(out).map(Number).sort(function(a,b){return a-b;});}
 function t69MFillSel(D){var s=document.getElementById('t69TempSel');if(!s)return;var ks=D&&D.list&&D.list.length?D.list.map(function(o){return o.k;}):t69MMonthKeys(),sig=T69M.gran+':'+ks.join(',');
   if(s.getAttribute('data-sig')!==sig){var h='<option value="off">\uD83C\uDFA8 Colours off</option><option value="max">\uD83C\uDF21 Day max</option><option value="min">\uD83C\uDF21 Night min</option><option value="mon:all">\uD83D\uDDD3 All '+t69MUnit()+'s</option>';
-    ks.forEach(function(k){h+='<option value="mon:'+k+'">\uD83D\uDDD3 '+t69MLab(k)+'</option>';});s.innerHTML=h;s.setAttribute('data-sig',sig);}
+    ks.forEach(function(k){h+='<option value="mon:'+k+'">\uD83D\uDDD3 '+t69MLab(k)+'</option>';});h+='<option value="drone">\uD83D\uDEF8 Drone</option>';s.innerHTML=h;s.setAttribute('data-sig',sig);}
   t69LayerSync(D);}
-function t69LayerSync(D){var s=document.getElementById('t69TempSel');if(!s)return;var m=t69MMode(),v=(m!=='off')?'mon:'+m:t69TMode();s.value=v;if(s.value!==v)s.value=(m!=='off')?'mon:all':'off';}
+function t69LayerSync(D){var s=document.getElementById('t69TempSel');if(!s)return;var m=t69MMode(),v=T69D.on?'drone':(m!=='off')?'mon:'+m:t69TMode();s.value=v;if(s.value!==v)s.value=(m!=='off')?'mon:all':'off';}
 window.addEventListener('load',function(){var f=function(){try{t69MFillSel();}catch(e){}};[2500,6000,12000].forEach(function(t){setTimeout(f,t);});var s=document.getElementById('t69TempSel');if(s){s.addEventListener('pointerenter',f);s.addEventListener('focus',f);}});
-window.t69LayerSet=function(v){if(v==='off'){try{t69TSetMode('off');}catch(e){}t69MSetMode('off',true);}else if(v.indexOf('mon:')===0){t69MSetMode(v.slice(4));}else{t69TSetMode(v);}};
+window.t69LayerSet=function(v){if(v==='drone'){try{t69TSetMode('off');}catch(e){}t69MSetMode('off',true);t69DSet(true);return;}t69DSet(false);if(v==='off'){try{t69TSetMode('off');}catch(e){}t69MSetMode('off',true);}else if(v.indexOf('mon:')===0){t69MSetMode(v.slice(4));}else{t69TSetMode(v);}};
 window.t69MSetMode=function(m,quiet){try{localStorage.setItem('t69_mmode',m);}catch(e){}
   if(m!=='off'){try{localStorage.setItem('t69_tmode','off');}catch(e){}try{t69TClear();}catch(e){}
     if(!quiet&&!Object.keys(window._t69Geo||{}).length)toast('\uD83D\uDDD3 Draw the route first (open the route list) \u2014 then the months appear');}
@@ -5257,16 +5256,16 @@ window.t69CToggle=function(){var btn=document.getElementById('btnCarwash');
     T69C.grp=g.addTo(map);toast('\uD83D\uDE97 '+d.c.length+' car washes ('+d.brands.map(function(b){return b.n;}).join(', ')+')');
   }).catch(function(e){T69C.on=false;if(btn)btn.classList.remove('active');toast('\u274C '+(e.message||e));});};
 window.addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('t69_con')==='1'&&map&&!T69C.on){localStorage.setItem('t69_con','0');t69CToggle();}}catch(e){}},4500);});
-/* ===== v295: Drone layer (under 249 g) — FAA + National Park Service open map data, queried live for what is on screen ===== */
+/* ===== v296: Drone layer (under 249 g) — FAA + National Park Service open map data, queried live for what is on screen ===== */
 var T69D={on:false,grp:null,gen:0,tmr:null,note:false};
 var T69D_B='https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/';
 var T69D_NPS='https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2/query';
 var T69D_SRC=[
  {k:'nps',u:T69D_NPS,w:'1=1',f:'UNIT_NAME,UNIT_TYPE',c:'#dc2626',fo:.30,dash:null,off:0.003,minZ:6},
- {k:'prh',u:T69D_B+'Prohibited_Areas/FeatureServer/0/query',w:'1=1',f:'NAME,CITY,STATE',c:'#7f1d1d',fo:.35,off:0.003,minZ:7},
- {k:'tfr',u:T69D_B+'National_Defense_Airspace_TFR_Areas/FeatureServer/0/query',w:'1=1',f:'NAME,CITY,STATE',c:'#7f1d1d',fo:.35,off:0.003,minZ:7},
- {k:'sec',u:T69D_B+'Part_Time_National_Security_UAS_Flight_Restrictions/FeatureServer/0/query',w:'1=1',f:'Base,Facility,Reason,State',c:'#9a3412',fo:.30,off:0.003,minZ:7},
- {k:'res',u:T69D_B+'Special_Use_Airspace/FeatureServer/0/query',w:"TYPE_CODE='R'",f:'NAME,TYPE_CODE,LOWER_VAL,UPPER_VAL,TIMESOFUSE',c:'#a21caf',fo:.16,off:0.003,minZ:8},
+ {k:'prh',u:T69D_B+'Prohibited_Areas/FeatureServer/0/query',w:'1=1',f:'NAME,CITY,STATE',c:'#dc2626',fo:.30,off:0.003,minZ:7},
+ {k:'tfr',u:T69D_B+'National_Defense_Airspace_TFR_Areas/FeatureServer/0/query',w:'1=1',f:'NAME,CITY,STATE',c:'#dc2626',fo:.30,off:0.003,minZ:7},
+ {k:'sec',u:T69D_B+'Part_Time_National_Security_UAS_Flight_Restrictions/FeatureServer/0/query',w:'1=1',f:'Base,Facility,Reason,State',c:'#dc2626',fo:.30,off:0.003,minZ:7},
+ {k:'res',u:T69D_B+'Special_Use_Airspace/FeatureServer/0/query',w:"TYPE_CODE='R'",f:'NAME,TYPE_CODE,LOWER_VAL,UPPER_VAL,TIMESOFUSE',c:'#dc2626',fo:.22,off:0.003,minZ:8},
  {k:'uas',u:T69D_B+'FAA_UAS_FacilityMap_Data/FeatureServer/0/query',w:'1=1',f:'CEILING,APT1_NAME,APT1_FAAID,APT2_NAME,ARPT_COUNT',c:'#f59e0b',fo:.26,off:0.0004,minZ:9}
 ];
 function t69DQuery(src,geom,gt,geo){var q=[['where',src.w],['geometry',geom],['geometryType',gt],['inSR','4326'],['spatialRel','esriSpatialRelIntersects'],['outFields',src.f],['outSR','4326'],['returnGeometry',geo?'true':'false'],['f',geo?'geojson':'json']];
@@ -5277,13 +5276,8 @@ function t69DStyle(src,p){var c=src.c,fo=src.fo;
   if(src.k==='uas'){if(+p.CEILING===0){c='#ef4444';fo=.38;}else{c='#f59e0b';fo=.24;}}
   return {color:c,weight:src.k==='uas'?1:2,opacity:.9,fillColor:c,fillOpacity:fo};}
 function t69DTip(src,p){var e=t69Esc;
-  if(src.k==='nps')return '🚫 <b>'+e(p.UNIT_NAME||'')+'</b><br>National Park Service land — drones are not allowed (take-off, landing or flying) without a permit.';
-  if(src.k==='prh')return '🚫 <b>'+e(p.NAME||'Prohibited area')+'</b><br>Prohibited airspace.';
-  if(src.k==='tfr')return '🚫 <b>'+e(p.NAME||'National defense airspace')+'</b><br>National defense airspace — no drones.';
-  if(src.k==='sec')return '⛔ <b>'+e(p.Base||p.Facility||'Military site')+'</b><br>Drone restriction at a military/security site'+(p.Reason?': '+e(p.Reason):'')+'.';
-  if(src.k==='res')return '⚠️ <b>'+e(p.NAME||'Restricted area')+'</b><br>Restricted airspace (military use'+(p.TIMESOFUSE?', '+e(p.TIMESOFUSE):'')+') — check before flying.';
-  var n=+p.CEILING;return n===0?'⛔ <b>Controlled airspace near '+e(p.APT1_NAME||'an airport')+'</b><br>Ceiling 0 ft: no automatic approval — you need FAA approval.'
-     :'🟠 <b>Controlled airspace near '+e(p.APT1_NAME||'an airport')+'</b><br>Allowed up to <b>'+n+' ft</b> ('+Math.round(n*0.3048)+' m) with LAANC authorisation (free, via an approved app).';}
+  if(src.k==='uas')return +p.CEILING===0?'\u26D4 <b>Near '+e(p.APT1_NAME||'an airport')+'</b><br>No fly without FAA permission':'\uD83D\uDFE0 <b>Near '+e(p.APT1_NAME||'an airport')+'</b><br>Ask permission first (LAANC)';
+  return '\u26D4 <b>'+e(p.UNIT_NAME||p.NAME||p.Base||p.Facility||'No-fly area')+'</b><br>No fly';}
 function t69DDraw(){if(!T69D.on||!map)return;var z=map.getZoom(),gen=++T69D.gen;
   if(z<6){if(T69D.grp){T69D.grp.clearLayers();}t69DLegend(true,'Zoom in to see the drone zones');return;}
   if(!map.getPane('t69droPane')){var pn=map.createPane('t69droPane');pn.style.zIndex=385;}
@@ -5298,37 +5292,17 @@ function t69DDraw(){if(!T69D.on||!map)return;var z=map.getZoom(),gen=++T69D.gen;
     if(over)t69DLegend(true,'Very many zones here — zoom in for all of them');});}
 function t69DLegend(show,msg){var el=document.getElementById('t69DLeg');
   if(!show){if(el)el.remove();return;}
-  if(!el){el=document.createElement('div');el.id='t69DLeg';el.style.cssText='position:absolute;left:10px;bottom:'+(window.innerWidth<700?'78':'34')+'px;z-index:1000;max-width:'+(window.innerWidth<700?'250':'290')+'px;max-height:'+(window.innerWidth<700?'42':'70')+'vh;overflow:auto;background:var(--panel,#0f1f36);color:var(--text,#e8eef7);border:1px solid var(--border,#2b3f5c);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+  if(!el){el=document.createElement('div');el.id='t69DLeg';el.style.cssText='position:absolute;left:10px;bottom:'+(window.innerWidth<700?'78':'34')+'px;z-index:1000;background:var(--panel,#0f1f36);color:var(--text,#e8eef7);border:1px solid var(--border,#2b3f5c);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.35)';
     (document.getElementById('map')||document.body).appendChild(el);}
-  var sw=function(c,t){return '<div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+c+';opacity:.85;margin-right:6px;vertical-align:-2px"></span>'+t+'</div>';};
-  el.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><b>🛸 Drone (under 249 g)</b><span style="cursor:pointer;opacity:.7" onclick="t69DToggle()">✕</span></div>'
-   +sw('#dc2626','No drones: national parks, monuments (NPS)')+sw('#7f1d1d','Prohibited / defense airspace')+sw('#9a3412','Military sites')+sw('#a21caf','Restricted airspace')+sw('#ef4444','Near airport: needs FAA approval (0 ft)')+sw('#f59e0b','Near airport: LAANC, max altitude in ft (hover)')
-   +(window.innerWidth<700?'<div style="margin-top:4px;opacity:.8">Not a flight clearance \u2014 check DJI Fly.</div>':'<div style="margin-top:4px;opacity:.8">No colour = open airspace, normally up to 120 m (400 ft). <b>Not a flight clearance:</b> temporary flight restrictions, state/city parks and private land are not on this map. Check DJI Fly before every flight.</div>')
-   +(msg?'<div style="margin-top:4px;color:#f59e0b"><b>'+t69Esc(msg)+'</b></div>':'');}
-window.t69DToggle=function(){var btn=document.getElementById('btnDrone');
-  if(T69D.on){T69D.on=false;T69D.gen++;try{localStorage.setItem('t69_drone','0');}catch(e){}if(T69D.grp){try{map.removeLayer(T69D.grp);}catch(e){}T69D.grp=null;}t69DLegend(false);if(btn)btn.classList.remove('active');return;}
-  T69D.on=true;try{localStorage.setItem('t69_drone','1');}catch(e){}if(btn)btn.classList.add('active');
+  var sw=function(c,t){return '<div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+c+';margin-right:6px;vertical-align:-2px"></span>'+t+'</div>';};
+  el.innerHTML='<b>\uD83D\uDEF8 Drone</b>'+sw('#dc2626','No fly')+sw('#f59e0b','Near airport \u2014 ask permission')+'<div style="opacity:.7;font-size:11px">Always check DJI Fly</div>'+(msg?'<div style="color:#f59e0b">'+t69Esc(msg)+'</div>':'');}
+window.t69DSet=function(on){
+  if(!on){if(!T69D.on)return;T69D.on=false;T69D.gen++;try{localStorage.setItem('t69_drone','0');}catch(e){}if(T69D.grp){try{map.removeLayer(T69D.grp);}catch(e){}T69D.grp=null;}t69DLegend(false);return;}
+  T69D.on=true;try{localStorage.setItem('t69_drone','1');}catch(e){}
   if(!T69D.bound){T69D.bound=true;map.on('moveend',function(){if(!T69D.on)return;clearTimeout(T69D.tmr);T69D.tmr=setTimeout(t69DDraw,700);});}
-  if(map.getZoom()<6)toast('🛸 Zoom in to see the drone zones');t69DDraw();};
-window.addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('t69_drone')==='1'&&map&&!T69D.on){localStorage.setItem('t69_drone','0');t69DToggle();}}catch(e){}},5000);});
-/* drone check for one point (popup button) */
-window.t69DCheck=function(lat,lng,elId){var el=document.getElementById(elId);if(!el)return;el.innerHTML='🛸 checking…';var geom=lng+','+lat;
-  Promise.all(T69D_SRC.map(function(s){return t69DGet(t69DQuery(s,geom,'esriGeometryPoint',false)).then(function(d){return {s:s,f:(d&&d.features)||null};}).catch(function(){return {s:s,f:null};});})).then(function(res){
-    var bad=[],warn=[],lim=null,fail=0;res.forEach(function(r){if(r.f===null){fail++;return;}r.f.forEach(function(x){var p=x.attributes||{};
-      if(r.s.k==='nps')bad.push('National Park Service land ('+(p.UNIT_NAME||'')+') — no drones');
-      else if(r.s.k==='prh'||r.s.k==='tfr')bad.push((p.NAME||'Prohibited airspace')+' — no drones');
-      else if(r.s.k==='sec')bad.push((p.Base||p.Facility||'Military site')+' — drone restriction');
-      else if(r.s.k==='res')warn.push('Restricted airspace '+(p.NAME||''));
-      else{var n=+p.CEILING;lim=lim===null?n:Math.min(lim,n);}});});
-    var h;if(bad.length)h='🚫 <b>No drone:</b> '+t69Esc(bad.join('; '));
-    else if(lim===0)h='⛔ <b>Near an airport:</b> needs FAA approval (ceiling 0 ft)';
-    else if(lim>0)h='🟠 <b>Near an airport:</b> LAANC authorisation, max '+lim+' ft ('+Math.round(lim*0.3048)+' m)';
-    else if(warn.length)h='⚠️ <b>'+t69Esc(warn.join('; '))+'</b> — check before flying';
-    else if(fail)h='\u2753 <b>Could not check completely</b> \u2014 '+fail+' of '+res.length+' map sources did not answer. Try again in a minute, and check DJI Fly.';
-    else h='🟢 <b>Nothing found</b> on the FAA/NPS maps — open airspace, normally up to 120 m';
-    if(fail&&(bad.length||lim!==null||warn.length))h+=' <span style="opacity:.7">('+fail+' source(s) did not answer)</span>';
-    h+='<div style="opacity:.7;font-size:10.5px">Not a clearance — no temporary restrictions, state/city parks or private land. Check DJI Fly.</div>';el.innerHTML=h;});};
-/* ===== end v295 drone ===== */
+  t69DDraw();};
+window.addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('t69_drone')==='1'&&map&&!T69D.on){t69DSet(true);t69LayerSync();}}catch(e){}},5000);});
+/* ===== end v296 drone ===== */
 window.t69TPrint=function(){var mode=t69TMode();if(mode==='off')mode='max';var MM=t69MMode()!=='off';
   if(!Object.keys(window._t69Geo||{}).length){toast('🌡 The route is not drawn yet — open the route list first, then print');return;}
   var w=window.open('','_blank');if(!w){toast('Allow pop-ups for this page to print');return;}
@@ -6865,7 +6839,7 @@ window.t69HPriceSave=function(i,a,b){var h=T69H.data&&T69H.data.list[i];if(!h)re
   T69H.notes=T69H.notes||{};if(v)T69H.notes[k]=v;else delete T69H.notes[k];var o={};o[k]=v?JSON.stringify(v):'';
   fsPatch('hotelNotes/all',o,true).then(function(){toast(v?'💲 $'+v.p+' saved for '+h.name:'Price removed');}).catch(function(){toast('⚠ Could not save the price');});
   t69HEnsure();if(T69H.on)t69HDraw();try{if(window._t69HNearRedraw&&document.getElementById('t69HNearList'))window._t69HNearRedraw();}catch(e){}};
-/* ===== v295: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
+/* ===== v296: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
 function t69HotelIsh(st){if(!st)return false;if(/^\s*(home|thuis)\b/i.test(st.name||''))return false;var L=null;try{L=t69StopLoc(st);}catch(e){}
   if(!t69IsLodging(st,L))return false;var c=String((L&&L.category)||st.category||'')+' '+String(st.name||'');return st.sideKind==='hotel'||/hotel|motel|\binn\b|lodg|suites|resort|b&b|bed and breakfast/i.test(c);}
 function t69HotelDates(seg,st){var r=null;try{r=t69StopDR(seg,st);}catch(e){}var a=r&&t69PD(r.arrivalDate),b=r&&t69PD(r.departureDate);if(!a)return null;a=t69Day0(a);b=b?t69Day0(b):null;if(!b||b<=a)b=t69AddDays(a,1);
@@ -6885,10 +6859,10 @@ window.t69HotelPriceGo=function(segId,stopId,kind){var sg=null,st=null;(routeSeg
   if(kind==='brand'){var m=t69HotelMatch(st);if(m&&dd)url=t69HRateUrl(m,a,b,2);
     else{var L=null;try{L=t69StopLoc(st);}catch(x){}var w=L&&L.website&&L.website!=='N/A'?L.website:'';if(!m&&w&&/^https?:/i.test(w)){url=g;}}}
   window.open(url,'_blank','noopener');};
-/* ===== end v295 hotel price ===== */
+/* ===== end v296 hotel price ===== */
 function t69HShort(iso){var p=String(iso||'').split('-');return p.length===3?((+p[2])+' '+T69_MON[+p[1]-1]):'';}
 /* ---------- links: the chain's own booking page with our dates ---------- */
-/* v295: Drury's own booking page takes hotelId + arrivalDate/departureDate (MM/DD/YYYY) from the link; ids from druryhotels.com/locations */
+/* v296: Drury's own booking page takes hotelId + arrivalDate/departureDate (MM/DD/YYYY) from the link; ids from druryhotels.com/locations */
 var T69_DRURY_ID={"drury-inn-and-suites-albuquerque-north": "0116", "drury-inn-and-suites-amarillo": "0131", "drury-inn-and-suites-atlanta-airport": "0070", "drury-inn-and-suites-atlanta-marietta": "0083", "drury-inn-and-suites-atlanta-morrow": "0094", "drury-inn-and-suites-austin-north": "0045", "drury-inn-and-suites-baton-rouge": "0150", "drury-inn-and-suites-birmingham-grandview": "0101", "drury-inn-and-suites-birmingham-lakeshore-drive": "0110", "drury-inn-and-suites-bowling-green-ky": "0066", "drury-inn-and-suites-burlington": "0168", "drury-inn-and-suites-cape-girardeau": "0076", "drury-plaza-hotel-cape-girardeau-conference-center": "0177", "pear-tree-inn-cape-girardeau-west": "0085", "drury-inn-and-suites-champaign": "0054", "drury-plaza-hotel-north-charleston": "0198", "drury-inn-and-suites-charlotte-arrowood": "0102", "drury-inn-and-suites-charlotte-northlake": "0138", "drury-inn-and-suites-charlotte-university-place": "0055", "drury-plaza-hotel-chattanooga-downtown": "0215", "drury-plaza-hotel-chattanooga-hamilton-place": "0208", "drury-inn-and-suites-cincinnati-northeast-mason": "0185", "drury-inn-and-suites-cincinnati-sharonville": "0119", "drury-plaza-hotel-cincinnati-florence": "0204", "drury-inn-and-suites-cleveland-beachwood": "0195", "drury-plaza-hotel-cleveland-downtown": "0170", "drury-plaza-hotel-college-station": "0203", "drury-plaza-hotel-colorado-springs-near-the-air-force-academy": "0167", "drury-inn-and-suites-columbia-stadium-boulevard": "0060", "drury-plaza-hotel-columbia-east": "0179", "drury-inn-and-suites-columbus-dublin": "0113", "drury-inn-and-suites-columbus-grove-city": "0129", "drury-inn-and-suites-columbus-polaris": "0193", "drury-plaza-hotel-columbus-downtown": "0107", "drury-inn-and-suites-dallas-frisco": "0174", "drury-plaza-hotel-dallas-arlington": "0188", "drury-plaza-hotel-dallas-richardson": "0184", "drury-inn-and-suites-dayton-north": "0109", "drury-plaza-hotel-daytona-speedway": "0216", "drury-inn-and-suites-denver-near-the-tech-center": "0011", "drury-plaza-hotel-denver-central-park": "0165", "drury-plaza-hotel-denver-westminster": "0160", "drury-inn-and-suites-destin-miramar-beach": "0222", "drury-inn-and-suites-evansville-east": "0019", "drury-inn-and-suites-findlay": "0137", "drury-plaza-hotel-flagstaff": "0139", "drury-inn-and-suites-frankenmuth": "0096", "drury-inn-and-suites-gainesville": "0176", "drury-inn-and-suites-grand-rapids": "0171", "drury-inn-and-suites-greensboro": "0006", "drury-inn-and-suites-greenville": "0132", "drury-inn-and-suites-hayti-caruthersville": "0013", "drury-inn-and-suites-houston-near-the-galleria": "0080", "drury-inn-and-suites-huntsville-at-the-space-and-rocket-center": "0182", "drury-inn-and-suites-indianapolis-northeast": "0145", "drury-plaza-hotel-indianapolis-carmel": "0169", "drury-inn-and-suites-iowa-city-coralville": "0146", "drury-inn-and-suites-jackson-mo": "0095", "drury-plaza-hotel-joliet": "0190", "drury-inn-and-suites-joplin": "0061", "drury-inn-and-suites-kansas-city-airport": "0091", "drury-inn-and-suites-kansas-city-independence": "0157", "drury-inn-and-suites-kansas-city-overland-park": "0100", "drury-inn-and-suites-knoxville-west": "0186", "drury-inn-and-suites-lafayette-in": "0191", "drury-inn-and-suites-lafayette-la": "0122", "drury-inn-and-suites-las-cruces": "0142", "drury-plaza-hotel-lincoln-downtown": "0212", "drury-inn-and-suites-louisville-east": "0105", "drury-inn-and-suites-louisville-north": "0149", "drury-inn-and-suites-memphis-southaven": "0106", "drury-inn-and-suites-meridian": "0143", "drury-inn-and-suites-middletown-franklin": "0067", "drury-plaza-hotel-milwaukee-downtown": "0183", "drury-plaza-hotel-mobile": "0207", "drury-inn-and-suites-montgomery": "0126", "drury-plaza-hotel-mt-vernon": "0166", "drury-inn-and-suites-nashville-airport": "0017", "drury-plaza-hotel-nashville-downtown": "0180", "drury-plaza-hotel-nashville-franklin": "0154", "drury-plaza-hotel-nashville-southeast-century-farms": "0214", "drury-plaza-hotel-new-orleans": "0004", "drury-inn-and-suites-near-universal-orlando-resort": "0152", "drury-plaza-hotel-orlando": "0187", "drury-inn-and-suites-paducah": "0098", "drury-inn-paducah": "0074", "drury-inn-and-suites-phoenix-airport": "0159", "drury-inn-and-suites-phoenix-chandler-fashion-center": "0173", "drury-inn-and-suites-phoenix-happy-valley": "0147", "drury-plaza-hotel-phoenix-tempe": "0156", "drury-plaza-hotel-pigeon-forge": "0211", "drury-inn-and-suites-pittsburgh-airport-settlers-ridge": "0181", "drury-plaza-hotel-pittsburgh-downtown": "0172", "drury-inn-and-suites-poplar-bluff": "0044", "drury-plaza-hotel-richmond": "0189", "drury-inn-and-suites-san-antonio-near-la-cantera-parkway": "0141", "drury-inn-and-suites-san-antonio-north-stone-oak": "0123", "drury-inn-and-suites-san-antonio-northeast": "0089", "drury-inn-and-suites-san-antonio-northwest-medical-center": "0112", "drury-inn-and-suites-san-antonio-riverwalk": "0005", "drury-plaza-hotel-san-antonio-airport": "0099", "drury-plaza-hotel-san-antonio-north-stone-oak": "0153", "drury-plaza-hotel-san-antonio-riverwalk": "0130", "drury-plaza-hotel-in-santa-fe": "0162", "drury-plaza-hotel-savannah-pooler": "0206", "drury-inn-and-suites-sikeston": "0140", "drury-inn-and-suites-springfield-il": "0073", "drury-inn-and-suites-springfield-mo": "0069", "drury-inn-and-suites-st-joseph": "0024", "drury-inn-and-suites-st-louis-airport": "0075", "drury-inn-and-suites-st-louis-arnold": "0151", "drury-inn-and-suites-st-louis-collinsville": "0051", "drury-inn-and-suites-st-louis-fairview-heights": "0038", "drury-inn-and-suites-st-louis-forest-park": "0136", "drury-inn-and-suites-st-louis-ofallon-il": "0133", "drury-inn-and-suites-st-louis-southwest": "0117", "drury-inn-and-suites-st-louis-st-peters": "0084", "drury-plaza-hotel-st-louis-at-the-arch": "0103", "drury-plaza-hotel-st-louis-brentwood": "0164", "drury-plaza-hotel-st-louis-chesterfield": "0121", "drury-plaza-hotel-st-louis-creve-coeur": "0062", "drury-plaza-hotel-st-louis-st-charles": "0178", "drury-plaza-hotel-st-louis-union-station": "0057", "pear-tree-inn-st-louis-airport": "0022", "pear-tree-inn-st-louis-arnold": "0039", "pear-tree-inn-st-louis-near-union-station": "0064", "drury-plaza-hotel-st-paul-downtown": "0197", "drury-plaza-hotel-tallahassee": "0199", "drury-plaza-hotel-tampa-brandon": "0196", "drury-inn-and-suites-terre-haute": "0088", "drury-plaza-hotel-valdosta": "0128", "drury-inn-and-suites-west-des-moines": "0144", "drury-plaza-hotel-broadview-wichita": "0155"};
 function t69HRateUrl(h,a,b,g){g=g||2;var A=a.split('-'),Bq=b.split('-'),e=encodeURIComponent;
   if(h.ch===0&&h.ref)return 'https://www.hilton.com/en/book/reservation/rooms/?ctyhocn='+e(h.ref)+'&arrivalDate='+a+'&departureDate='+b+'&room1NumAdults='+g;
@@ -8404,7 +8378,6 @@ function t69StopPopup(seg,si,st,i){
   var notes=String((L&&L.notes)||'').replace(/\\n/g,'\n').split('\n').slice(0,3).join('<br>');
   if(notes)h+='<div class="pu-notes">'+notes+'</div>';
   if(L&&L.website&&L.website!=='N/A')h+='<a class="pu-link" href="'+L.website+'" target="_blank">\uD83D\uDD17 '+L.website.replace(/https?:\/\/(www\.)?/,'').split('/')[0]+'</a>';
-  if(st.lat!=null&&st.lng!=null){var _di='t69DP'+Math.random().toString(36).slice(2,8);h+='<div class="pu-row" id="'+_di+'" style="font-size:12px"><a href="#" onclick="t69DCheck('+(+st.lat)+','+(+st.lng)+',\''+_di+'\');return false" style="color:var(--accent)">\uD83D\uDEF8 Drone check for this spot</a></div>';}
   var _hb=t69HotelBtns(seg,st,'pu-btn');if(_hb)h+='<div class="pu-actions">'+_hb+'</div>';
   var _np=t69Posts(st).length;
   h+='<div class="pu-actions">'
