@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v293  (hotel price button, work/rest day colours)
+     Version : v294  (hotel price button, work/rest day colours)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2015,12 +2015,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v293</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v294</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v293</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v294</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2488,7 +2488,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v293</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v294</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -6792,7 +6792,7 @@ window.t69HPriceSave=function(i,a,b){var h=T69H.data&&T69H.data.list[i];if(!h)re
   T69H.notes=T69H.notes||{};if(v)T69H.notes[k]=v;else delete T69H.notes[k];var o={};o[k]=v?JSON.stringify(v):'';
   fsPatch('hotelNotes/all',o,true).then(function(){toast(v?'💲 $'+v.p+' saved for '+h.name:'Price removed');}).catch(function(){toast('⚠ Could not save the price');});
   t69HEnsure();if(T69H.on)t69HDraw();try{if(window._t69HNearRedraw&&document.getElementById('t69HNearList'))window._t69HNearRedraw();}catch(e){}};
-/* ===== v293: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
+/* ===== v294: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
 function t69HotelIsh(st){if(!st)return false;if(/^\s*(home|thuis)\b/i.test(st.name||''))return false;var L=null;try{L=t69StopLoc(st);}catch(e){}
   if(!t69IsLodging(st,L))return false;var c=String((L&&L.category)||st.category||'')+' '+String(st.name||'');return st.sideKind==='hotel'||/hotel|motel|\binn\b|lodg|suites|resort|b&b|bed and breakfast/i.test(c);}
 function t69HotelDates(seg,st){var r=null;try{r=t69StopDR(seg,st);}catch(e){}var a=r&&t69PD(r.arrivalDate),b=r&&t69PD(r.departureDate);if(!a)return null;a=t69Day0(a);b=b?t69Day0(b):null;if(!b||b<=a)b=t69AddDays(a,1);
@@ -6812,10 +6812,10 @@ window.t69HotelPriceGo=function(segId,stopId,kind){var sg=null,st=null;(routeSeg
   if(kind==='brand'){var m=t69HotelMatch(st);if(m&&dd)url=t69HRateUrl(m,a,b,2);
     else{var L=null;try{L=t69StopLoc(st);}catch(x){}var w=L&&L.website&&L.website!=='N/A'?L.website:'';if(!m&&w&&/^https?:/i.test(w)){url=g;}}}
   window.open(url,'_blank','noopener');};
-/* ===== end v293 hotel price ===== */
+/* ===== end v294 hotel price ===== */
 function t69HShort(iso){var p=String(iso||'').split('-');return p.length===3?((+p[2])+' '+T69_MON[+p[1]-1]):'';}
 /* ---------- links: the chain's own booking page with our dates ---------- */
-/* v293: Drury's own booking page takes hotelId + arrivalDate/departureDate (MM/DD/YYYY) from the link; ids from druryhotels.com/locations */
+/* v294: Drury's own booking page takes hotelId + arrivalDate/departureDate (MM/DD/YYYY) from the link; ids from druryhotels.com/locations */
 var T69_DRURY_ID={"drury-inn-and-suites-albuquerque-north": "0116", "drury-inn-and-suites-amarillo": "0131", "drury-inn-and-suites-atlanta-airport": "0070", "drury-inn-and-suites-atlanta-marietta": "0083", "drury-inn-and-suites-atlanta-morrow": "0094", "drury-inn-and-suites-austin-north": "0045", "drury-inn-and-suites-baton-rouge": "0150", "drury-inn-and-suites-birmingham-grandview": "0101", "drury-inn-and-suites-birmingham-lakeshore-drive": "0110", "drury-inn-and-suites-bowling-green-ky": "0066", "drury-inn-and-suites-burlington": "0168", "drury-inn-and-suites-cape-girardeau": "0076", "drury-plaza-hotel-cape-girardeau-conference-center": "0177", "pear-tree-inn-cape-girardeau-west": "0085", "drury-inn-and-suites-champaign": "0054", "drury-plaza-hotel-north-charleston": "0198", "drury-inn-and-suites-charlotte-arrowood": "0102", "drury-inn-and-suites-charlotte-northlake": "0138", "drury-inn-and-suites-charlotte-university-place": "0055", "drury-plaza-hotel-chattanooga-downtown": "0215", "drury-plaza-hotel-chattanooga-hamilton-place": "0208", "drury-inn-and-suites-cincinnati-northeast-mason": "0185", "drury-inn-and-suites-cincinnati-sharonville": "0119", "drury-plaza-hotel-cincinnati-florence": "0204", "drury-inn-and-suites-cleveland-beachwood": "0195", "drury-plaza-hotel-cleveland-downtown": "0170", "drury-plaza-hotel-college-station": "0203", "drury-plaza-hotel-colorado-springs-near-the-air-force-academy": "0167", "drury-inn-and-suites-columbia-stadium-boulevard": "0060", "drury-plaza-hotel-columbia-east": "0179", "drury-inn-and-suites-columbus-dublin": "0113", "drury-inn-and-suites-columbus-grove-city": "0129", "drury-inn-and-suites-columbus-polaris": "0193", "drury-plaza-hotel-columbus-downtown": "0107", "drury-inn-and-suites-dallas-frisco": "0174", "drury-plaza-hotel-dallas-arlington": "0188", "drury-plaza-hotel-dallas-richardson": "0184", "drury-inn-and-suites-dayton-north": "0109", "drury-plaza-hotel-daytona-speedway": "0216", "drury-inn-and-suites-denver-near-the-tech-center": "0011", "drury-plaza-hotel-denver-central-park": "0165", "drury-plaza-hotel-denver-westminster": "0160", "drury-inn-and-suites-destin-miramar-beach": "0222", "drury-inn-and-suites-evansville-east": "0019", "drury-inn-and-suites-findlay": "0137", "drury-plaza-hotel-flagstaff": "0139", "drury-inn-and-suites-frankenmuth": "0096", "drury-inn-and-suites-gainesville": "0176", "drury-inn-and-suites-grand-rapids": "0171", "drury-inn-and-suites-greensboro": "0006", "drury-inn-and-suites-greenville": "0132", "drury-inn-and-suites-hayti-caruthersville": "0013", "drury-inn-and-suites-houston-near-the-galleria": "0080", "drury-inn-and-suites-huntsville-at-the-space-and-rocket-center": "0182", "drury-inn-and-suites-indianapolis-northeast": "0145", "drury-plaza-hotel-indianapolis-carmel": "0169", "drury-inn-and-suites-iowa-city-coralville": "0146", "drury-inn-and-suites-jackson-mo": "0095", "drury-plaza-hotel-joliet": "0190", "drury-inn-and-suites-joplin": "0061", "drury-inn-and-suites-kansas-city-airport": "0091", "drury-inn-and-suites-kansas-city-independence": "0157", "drury-inn-and-suites-kansas-city-overland-park": "0100", "drury-inn-and-suites-knoxville-west": "0186", "drury-inn-and-suites-lafayette-in": "0191", "drury-inn-and-suites-lafayette-la": "0122", "drury-inn-and-suites-las-cruces": "0142", "drury-plaza-hotel-lincoln-downtown": "0212", "drury-inn-and-suites-louisville-east": "0105", "drury-inn-and-suites-louisville-north": "0149", "drury-inn-and-suites-memphis-southaven": "0106", "drury-inn-and-suites-meridian": "0143", "drury-inn-and-suites-middletown-franklin": "0067", "drury-plaza-hotel-milwaukee-downtown": "0183", "drury-plaza-hotel-mobile": "0207", "drury-inn-and-suites-montgomery": "0126", "drury-plaza-hotel-mt-vernon": "0166", "drury-inn-and-suites-nashville-airport": "0017", "drury-plaza-hotel-nashville-downtown": "0180", "drury-plaza-hotel-nashville-franklin": "0154", "drury-plaza-hotel-nashville-southeast-century-farms": "0214", "drury-plaza-hotel-new-orleans": "0004", "drury-inn-and-suites-near-universal-orlando-resort": "0152", "drury-plaza-hotel-orlando": "0187", "drury-inn-and-suites-paducah": "0098", "drury-inn-paducah": "0074", "drury-inn-and-suites-phoenix-airport": "0159", "drury-inn-and-suites-phoenix-chandler-fashion-center": "0173", "drury-inn-and-suites-phoenix-happy-valley": "0147", "drury-plaza-hotel-phoenix-tempe": "0156", "drury-plaza-hotel-pigeon-forge": "0211", "drury-inn-and-suites-pittsburgh-airport-settlers-ridge": "0181", "drury-plaza-hotel-pittsburgh-downtown": "0172", "drury-inn-and-suites-poplar-bluff": "0044", "drury-plaza-hotel-richmond": "0189", "drury-inn-and-suites-san-antonio-near-la-cantera-parkway": "0141", "drury-inn-and-suites-san-antonio-north-stone-oak": "0123", "drury-inn-and-suites-san-antonio-northeast": "0089", "drury-inn-and-suites-san-antonio-northwest-medical-center": "0112", "drury-inn-and-suites-san-antonio-riverwalk": "0005", "drury-plaza-hotel-san-antonio-airport": "0099", "drury-plaza-hotel-san-antonio-north-stone-oak": "0153", "drury-plaza-hotel-san-antonio-riverwalk": "0130", "drury-plaza-hotel-in-santa-fe": "0162", "drury-plaza-hotel-savannah-pooler": "0206", "drury-inn-and-suites-sikeston": "0140", "drury-inn-and-suites-springfield-il": "0073", "drury-inn-and-suites-springfield-mo": "0069", "drury-inn-and-suites-st-joseph": "0024", "drury-inn-and-suites-st-louis-airport": "0075", "drury-inn-and-suites-st-louis-arnold": "0151", "drury-inn-and-suites-st-louis-collinsville": "0051", "drury-inn-and-suites-st-louis-fairview-heights": "0038", "drury-inn-and-suites-st-louis-forest-park": "0136", "drury-inn-and-suites-st-louis-ofallon-il": "0133", "drury-inn-and-suites-st-louis-southwest": "0117", "drury-inn-and-suites-st-louis-st-peters": "0084", "drury-plaza-hotel-st-louis-at-the-arch": "0103", "drury-plaza-hotel-st-louis-brentwood": "0164", "drury-plaza-hotel-st-louis-chesterfield": "0121", "drury-plaza-hotel-st-louis-creve-coeur": "0062", "drury-plaza-hotel-st-louis-st-charles": "0178", "drury-plaza-hotel-st-louis-union-station": "0057", "pear-tree-inn-st-louis-airport": "0022", "pear-tree-inn-st-louis-arnold": "0039", "pear-tree-inn-st-louis-near-union-station": "0064", "drury-plaza-hotel-st-paul-downtown": "0197", "drury-plaza-hotel-tallahassee": "0199", "drury-plaza-hotel-tampa-brandon": "0196", "drury-inn-and-suites-terre-haute": "0088", "drury-plaza-hotel-valdosta": "0128", "drury-inn-and-suites-west-des-moines": "0144", "drury-plaza-hotel-broadview-wichita": "0155"};
 function t69HRateUrl(h,a,b,g){g=g||2;var A=a.split('-'),Bq=b.split('-'),e=encodeURIComponent;
   if(h.ch===0&&h.ref)return 'https://www.hilton.com/en/book/reservation/rooms/?ctyhocn='+e(h.ref)+'&arrivalDate='+a+'&departureDate='+b+'&room1NumAdults='+g;
@@ -8462,6 +8462,7 @@ window.t69ToggleFull=function(){
   setTimeout(function(){try{map.invalidateSize();}catch(e){}},220);};
 function t69SetPinView(v){window.T69_PINVIEW=(v==='line')?'line':'stops';t69ApplyPinView();
   toast(window.T69_PINVIEW==='stops'?'Route with numbered stops':'Route line only');}
+function t69Wd(x){try{var d=t69PD(x);return d?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' ':'';}catch(e){return '';}}
 function t69StopDate(seg,st){try{var D=window._t69dates||{};
   var k=(window.sk?window.sk(st):(st.id||''));
   var kc=(window.skCoord?window.skCoord(st):((+(st.lat||0)).toFixed(4)+'_'+(+(st.lng||0)).toFixed(4)));
@@ -8471,8 +8472,8 @@ function t69StopDate(seg,st){try{var D=window._t69dates||{};
   buckets.forEach(function(b){if(!d)d=b[k]||b[kc]||null;});
   if(!d){Object.keys(D).forEach(function(x){if(!d&&D[x]&&D[x][k])d=D[x][k];});}
   if(!d||!d.arrivalDate)return '';
-  var t=d.arrivalDate+(d.arrivalTime?(' '+d.arrivalTime):'');
-  if(d.departureDate&&d.departureDate!==d.arrivalDate)t+=' \u2192 '+d.departureDate+(d.departureTime?(' '+d.departureTime):'');
+  var t=t69Wd(d.arrivalDate)+d.arrivalDate+(d.arrivalTime?(' '+d.arrivalTime):'');
+  if(d.departureDate&&d.departureDate!==d.arrivalDate)t+=' \u2192 '+t69Wd(d.departureDate)+d.departureDate+(d.departureTime?(' '+d.departureTime):'');
   else if(d.departureTime&&d.departureTime!==d.arrivalTime)t+=' \u2192 '+d.departureTime;
   return t;}catch(e){return '';}}
 function t69PdfLoc(st){
@@ -10837,12 +10838,12 @@ function paint(){
     var label=document.createElement('div');label.className='t69sd';
     if(d&&d.arrivalDate){
       label.style.cssText='font-size:11px;color:var(--accent);font-weight:600;margin-top:2px;white-space:nowrap';
-      var t='\uD83D\uDCC5 '+(pd(d.arrivalDate)?fds(pd(d.arrivalDate)):d.arrivalDate)+(d.arrivalTime?' '+d.arrivalTime:'');
+      var t='\uD83D\uDCC5 '+t69Wd(d.arrivalDate)+(pd(d.arrivalDate)?fds(pd(d.arrivalDate)):d.arrivalDate)+(d.arrivalTime?' '+d.arrivalTime:'');
       if(!d.departureDate&&d.departureTime)t+=' \u2192 '+d.departureTime;
       var _isSide=false;try{_isSide=stop.sideKind==='trip'&&t69IsSideAt(seg,si);}catch(e){}
       if(d.departureDate&&d.departureDate!==d.arrivalDate){
         var n=nb(d.arrivalDate,d.departureDate);
-        t+=' \u2192 '+d.departureDate+(d.departureTime?' '+d.departureTime:'')+(n>0?(_isSide?' ('+(n+1)+' days)':' ('+n+'n)'):'');
+        t+=' \u2192 '+t69Wd(d.departureDate)+d.departureDate+(d.departureTime?' '+d.departureTime:'')+(n>0?(_isSide?' ('+(n+1)+' days)':' ('+n+'n)'):'');
       }else if(d.departureTime&&d.departureTime!==d.arrivalTime){
         t+=' \u2192 '+d.departureTime;
       }
