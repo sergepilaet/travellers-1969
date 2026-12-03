@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v298  (hotel price button, work/rest day colours)
+     Version : v301d  (new hotel brands, km block, receipt scan)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2038,12 +2038,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v298</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v301d</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v298</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v301d</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2511,7 +2511,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v298</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v301d</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -5028,7 +5028,7 @@ window.t69KmLine=function(){var el=document.getElementById('t69KmLine');if(!el)r
   if(!dm||!open){el.style.display='none';return;}
   var td=0;try{td=t69TripDays();}catch(e){}
   var pct=function(x){if(!td)return '';var p=x/(td*86400)*100;return ' \u00b7 '+(p<10?p.toFixed(1):Math.round(p))+'% of the trip';};
-  var row=function(a,b,c,d){return '<tr><td>'+a+'</td><td style="text-align:right"><b>'+b+'</b></td><td style="text-align:right"><b>'+c+'</b></td><td style="opacity:.7">'+(d||'')+'</td></tr>';};
+  var row=function(a,b,c,d){return '<tr><td>'+a+'</td><td style="text-align:right;padding-left:14px"><b>'+b+'</b></td><td style="text-align:right;padding-left:14px"><b>'+c+'</b></td><td style="opacity:.7;padding-left:10px">'+(d||'')+'</td></tr>';};
   el.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:11px">'
     +row('Route',fmtDist(dm),fmtTime(ds),pct(ds))
     +(sm?row('Side trips (there and back)',fmtDist(sm),fmtTime(ss),'time estimated'):'')
@@ -8428,6 +8428,7 @@ function t69StopPopup(seg,si,st,i){
       if(v.length)h+='<div class="pu-row"><strong>Rating:</strong> \u2605 '+(Math.round(v.reduce(function(a,c){return a+c;},0)/v.length*10)/10).toFixed(1)+' <span style="color:#aaa;font-size:11px">('+ratingsInline(L)+')</span></div>';}catch(e){}
     if(typeof t69GStr==='function'&&t69GStr(L))h+='<div class="pu-row"><strong>Google:</strong> \u2605 '+t69GStr(L)+'</div>';
     if(L.reservation==='Yes')h+='<div class="pu-row" style="color:#E67E22">\u26A0\uFE0F Reservation required</div>';}
+  else{try{var _nb=t69StopBudgetHtml(seg,si,i,st);if(_nb)h+='<div class="pu-row"><strong>Budget:</strong> '+_nb+'</div>';}catch(e){}}
   h+=t69ContactLines({lat:st.lat,lng:st.lng});
   var dt=(typeof t69StopDate==='function')?t69StopDate(seg,st):'';
   if(dt)h+='<div class="pu-row"><strong>Date:</strong> '+t69Esc(dt)+'</div>';
