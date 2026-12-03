@@ -1023,3 +1023,6 @@ exports.socialPlace=functions.region(REGION).runWith({secrets:['OPUS_KEY'],timeo
 
 exports.claudeAccess=require('./claude_access.js').claudeAccess;
 exports.gptAccess=require('./gpt_access.js').gptAccess;
+
+/* v302: live hotel prices (DataForSEO) — code lives in hotelprices.js */
+exports.hotelPrices=functions.region(REGION).runWith({secrets:['DATAFORSEO_LOGIN','DATAFORSEO_PASSWORD'],timeoutSeconds:120,memory:'256MB'}).https.onCall(async(data,context)=>{checkAuth(context);try{return await require('./hotelprices').run(data||{});}catch(e){console.error(e);return {success:false,message:(e&&e.message)||String(e)};}});
