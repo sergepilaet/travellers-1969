@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v302  (new hotel brands, km block, receipt scan)
+     Version : v303  (new hotel brands, km block, receipt scan)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2038,12 +2038,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v302</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v303</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v302</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v303</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2511,7 +2511,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v302</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v303</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -6853,7 +6853,7 @@ function t69HIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+
 function t69HNextThu(){var d=new Date();d.setHours(12,0,0,0);var k=(4-d.getDay()+7)%7;if(k===0)k=7;d.setDate(d.getDate()+k);return d;}
 /* the filters + "looking for" dates, remembered per device */
 function t69HF(){var f=null;try{f=JSON.parse(localStorage.getItem('t69_hf')||'null');}catch(e){}f=f||{};
-  if(!f.ch)f.ch=[1,1,1,1,1,1,1,1];while(f.ch.length<8)f.ch.push(1);if(f.brand==null)f.brand='';f.bf=!!(f.bf||f.bfc);f.bfc='';f.kt=!!f.kt;f.pl=!!f.pl;f.showF=f.showF==null?null:!!f.showF;f.showL=f.showL==null?null:!!f.showL;f.lv=+f.lv||0;f.mx=+f.mx||0;f.so=+f.so||0;f.q=String(f.q||'');f.pm=f.pm==null?150:(+f.pm||0);f.g=+f.g||2;f.km=+f.km||25;
+  if(!f.ch)f.ch=[1,1,1,1,1,1,1,1];while(f.ch.length<8)f.ch.push(1);if(f.brand==null)f.brand='';f.bf=!!(f.bf||f.bfc);f.bfc='';f.kt=!!f.kt;f.pl=!!f.pl;f.showF=f.showF==null?null:!!f.showF;f.showL=f.showL==null?null:!!f.showL;f.lv=+f.lv||0;f.mx=+f.mx||0;f.so=+f.so||0;f.q=String(f.q||'');f.pmin=+f.pmin||0;f.pmax=+f.pmax||0;f.g=+f.g||2;f.km=+f.km||25;
   var today=t69HIso(new Date());if(!f.a||f.a<today){var t=t69HNextThu();f.a=t69HIso(t);t.setDate(t.getDate()+1);f.b=t69HIso(t);}if(!f.b||f.b<=f.a){var d=new Date(f.a+'T12:00:00');d.setDate(d.getDate()+1);f.b=t69HIso(d);}
   return f;}
 function t69HFSave(f){try{localStorage.setItem('t69_hf',JSON.stringify(f));}catch(e){}}
@@ -6873,7 +6873,7 @@ var T69H_BK={hot:'\uD83C\uDF73 Complimentary hot',cont:'\u2615 Complimentary con
 function t69HBkCat(h){var n=(T69H.notes||{})[t69HKey(h)];if(n&&n.bk&&T69H_BK[n.bk])return n.bk;return h.bf==='Y'?'hot':(h.bf==='N'?'none':'unk');}
 function t69HBkVer(h){var n=(T69H.notes||{})[t69HKey(h)];return !!(n&&n.bk);}
 function t69HPass(h,f){if(!f.ch[h.ch])return false;if(f.q&&!t69HQ(h,f.q))return false;if(f.pl&&!t69HPool(h))return false;if(f.brand&&f.brand!==(h.ch+'|'+h.brand))return false;if(f.bf&&h.bf!=='Y')return false;if(f.kt&&h.kt!=='Y')return false;if(f.lv&&h.lv>f.lv)return false;
-  if(f.pm&&T69X&&T69X.px){var _px=T69X.px[t69HKey(h)];if(_px&&_px.night!=null&&_px.night>f.pm)return false;}if(f.mx){var n=(T69H.notes||{})[t69HKey(h)];if(n&&n.p!=null&&n.p>f.mx)return false;}return true;}
+  if((f.pmin||f.pmax)&&T69X&&T69X.px){var _px=T69X.px[t69HKey(h)];if(_px&&_px.night!=null&&((f.pmax&&_px.night>f.pmax)||(f.pmin&&_px.night<f.pmin)))return false;}if(f.mx){var n=(T69H.notes||{})[t69HKey(h)];if(n&&n.p!=null&&n.p>f.mx)return false;}return true;}
 function t69HKey(h){return 'h'+h.ch+'_'+String(h.ref||(h.lat.toFixed(4)+'_'+h.lng.toFixed(4))).replace(/[^A-Za-z0-9]/g,'_');}
 /* our own price notes: one Firestore doc hotelNotes/all, a field per hotel (JSON text) */
 function t69HNotes(){if(T69H.notes)return Promise.resolve(T69H.notes);if(!T69H.notesLoading)T69H.notesLoading=fsGet('hotelNotes/all').then(function(doc){var o={};
@@ -6950,7 +6950,7 @@ function t69HDraw(){if(!T69H.on||!T69H.data||!map)return;var f=t69HF(),bd=map.ge
   if(!T69H.rend){try{map.createPane('t69hotels');map.getPane('t69hotels').style.zIndex=450;}catch(e){}T69H.rend=L.canvas({pane:'t69hotels',padding:.2});}
   if(T69H.layer){try{map.removeLayer(T69H.layer);}catch(e){}}T69H.layer=L.layerGroup();
   var cap=4000,z=map.getZoom(),r=z>=11?7:(z>=8?5:3.5);
-  inV.slice(0,cap).forEach(function(h){var m=L.circleMarker([h.lat,h.lng],{renderer:T69H.rend,pane:'t69hotels',radius:r,color:'#fff',weight:z>=8?1.5:0.8,fillColor:T69H_COL[h.ch],fillOpacity:.95});
+  inV.slice(0,cap).forEach(function(h){if(z>=9){var _p=t69XGet(h);if(_p&&_p.night!=null)return;}var m=L.circleMarker([h.lat,h.lng],{renderer:T69H.rend,pane:'t69hotels',radius:r,color:'#fff',weight:z>=8?1.5:0.8,fillColor:T69H_COL[h.ch],fillOpacity:.95});
     m.on('click',function(){t69HNotes().then(function(){L.popup({maxWidth:340}).setLatLng([h.lat,h.lng]).setContent(t69HPopup(h)).openOn(map);});});T69H.layer.addLayer(m);});
   try{t69XMarks(inV);}catch(e){}T69H.layer.addTo(map);T69H.shown=inV;t69HListInView(inV);
   var n=document.getElementById('t69HCount');if(n)n.innerHTML=inV.length?('<b>'+inV.length+'</b> in view'+(inV.length>cap?' (zoom in)':'')+' '+cnt.map(function(c,k){return '<span style="color:'+T69H_COL[k]+'">●</span>'+c;}).join(' ')):'None in view with these filters';}
@@ -6962,11 +6962,11 @@ function t69HFilterHtml(f,withKm){var row=function(lbl,body){return '<div class=
   +row('Chains',T69H.data.chains.map(function(c,k){return '<label><input type="checkbox" data-ch="'+k+'"'+(f.ch[k]?' checked':'')+'> <span style="color:'+T69H_COL[k]+'">●</span> '+c+'</label>';}).join(''))
   +row('Brand','<select class="t69hSel" data-f="brand">'+t69HBrandOpts(f)+'</select>')
   +row('Has','<label title="Typical for the brand \u2014 check with the hotel"><input type="checkbox" data-f="bf"'+(f.bf?' checked':'')+'> \uD83C\uDF73 Breakfast</label><label title="Typical for the brand"><input type="checkbox" data-f="kt"'+(f.kt?' checked':'')+'> 🍽 Kitchen</label><label title="Most hotels of the brand have one — check the hotel"><input type="checkbox" data-f="pl"'+(f.pl?' checked':'')+'> 🏊 Pool</label>')
-  +row('Price level','<select data-f="lv" title="Typical price of the brand"><option value="0"'+(!f.lv?' selected':'')+'>any</option>'+[1,2,3].map(function(k){return '<option value="'+k+'"'+(f.lv===k?' selected':'')+'>up to '+T69H_LVL[k]+' ('+T69H_REF[k]+')</option>';}).join('')+'</select>')
+  +row('Price / night','$ <input type="number" data-f="pmin" min="0" step="10" value="'+(f.pmin||'')+'" placeholder="min" style="width:62px"> – <input type="number" data-f="pmax" min="0" step="10" value="'+(f.pmax||'')+'" placeholder="max" style="width:62px"> <span class="t69hHint">after \uD83D\uDCB2 Check prices</span>')
   +row('Our price','max $ <input type="number" data-f="mx" min="0" step="10" value="'+(f.mx||'')+'" placeholder="any" style="width:70px"> <span class="t69hHint">hides hotels where the price you saved is higher</span>')
   +(withKm?row('Distance','within <select data-f="km">'+[10,25,50,100].map(function(k){return '<option'+(f.km===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select> km'):'')
   +row('Name','<input type="search" data-f="q" value="'+t69Esc(f.q||'')+'" placeholder="type part of a name or city…" style="width:190px" autocomplete="off"> <span class="t69hHint">narrows the map and the list</span>')
-  +row('Sort list','<select data-f="so"><option value="0"'+(!f.so?' selected':'')+'>closest first</option><option value="1"'+(f.so===1?' selected':'')+'>our price, cheapest first</option><option value="2"'+(f.so===2?' selected':'')+'>A → Z</option><option value="3"'+(f.so===3?' selected':'')+'>checked price per night, cheapest first</option><option value="4"'+(f.so===4?' selected':'')+'>checked total, cheapest first</option></select>')
+  +row('Sort list','<select data-f="so"><option value="0"'+(!f.so?' selected':'')+'>closest first</option><option value="3"'+(f.so===3||f.so===4?' selected':'')+'>cheapest first (checked price)</option><option value="2"'+(f.so===2?' selected':'')+'>A \u2192 Z</option></select>')
   +'</div>';}
 function t69HWireFilters(box,f,redraw){box.querySelectorAll('input[data-ch]').forEach(function(c){c.onchange=function(){f.ch[+c.getAttribute('data-ch')]=c.checked?1:0;if(f.brand&&!f.ch[+f.brand.split('|')[0]])f.brand='';t69HFSave(f);var s=box.querySelector('select[data-f=brand]');if(s)s.innerHTML=t69HBrandOpts(f);redraw();};});
   box.querySelectorAll('[data-f]').forEach(function(el){if(el.getAttribute('data-f')==='brand'){el.onchange=function(){f.brand=el.value;t69HFSave(f);redraw();};return;}
@@ -7013,7 +7013,7 @@ window.t69HToggle=function(){var p=document.getElementById('t69HPanel'),btn=docu
     /* v290: opening the panel starts at the next night that has no stay yet (not at the last search) */
     if(f.auto!==0){try{var _nd=t69NextNeed();if(_nd){var _n=f.n||1,_b=new Date(_nd.a);_b.setDate(_b.getDate()+_n);f.a=t69HIso(_nd.a);f.b=t69HIso(_b);t69HFSave(f);}}catch(e){}}f.auto=null;t69HFSave(f);
     B.innerHTML='<div class="t69hF">'+t69HFilterHtml(f,false)
-      +t69HStayPick(f)+'<div class="t69hLook"><b>Looking for</b> <input type="date" id="t69HA" value="'+f.a+'"><b id="t69HAw"></b> → <input type="date" id="t69HB" value="'+f.b+'"><b id="t69HBw"></b> · <input type="number" id="t69HG" min="1" max="8" value="'+f.g+'" style="width:46px"> guests</div>'+t69XBlockHtml(f)+'<div class="t69hFoot">Tap a dot for rates with these dates. 🍳/🍽/🏊 and $ levels are typical per brand. Hotel list: '+t69Esc(T69H.data.built)+'.</div></div>'
+      +'<div class="t69hLook"><b>Looking for</b> <input type="date" id="t69HA" value="'+f.a+'"><b id="t69HAw"></b> → <input type="date" id="t69HB" value="'+f.b+'"><b id="t69HBw"></b> · <input type="number" id="t69HG" min="1" max="8" value="'+f.g+'" style="width:46px"> guests</div>'+t69XBlockHtml(f)+'<div class="t69hFoot">Tap a dot for rates with these dates. 🍳/🍽/🏊 and $ levels are typical per brand. Hotel list: '+t69Esc(T69H.data.built)+'.</div></div>'
       +'<div id="t69HList" class="t69hList"></div>';
     t69HWireFilters(B,f,t69HDraw);t69HWireStay(B);
     t69PairDates(B.querySelector('#t69HA'),B.querySelector('#t69HB'),1,B.querySelector('#t69HAw'),B.querySelector('#t69HBw'));
@@ -7024,16 +7024,17 @@ window.t69HToggle=function(){var p=document.getElementById('t69HPanel'),btn=docu
 /* ===== v302: live hotel prices (DataForSEO / Google Hotels via our Cloud Function "hotelPrices") ===== */
 var T69X={px:{},busy:false,usage:null,last:null};
 function t69XBand(n){return n==null?'#9CA3AF':n<=120?'#22C55E':n<=150?'#EAB308':n<=200?'#F97316':'#EF4444';}
-function t69XTaxOk(){try{return localStorage.getItem('t69_xtax')==='1';}catch(e){return false;}}
+function t69XTaxOk(){return true;}
 function t69XNights(a,b){return Math.max(1,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5));}
 function t69XTok(n){var w=String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(by|the|hotel|and|suites?|inn|a|an|of|at)\b/g,' ').split(/\s+/).filter(Boolean);return w;}
 function t69XScore(a,b){var A=t69XTok(a),B=t69XTok(b);if(!A.length||!B.length)return 0;var hit=0;A.forEach(function(x){if(B.indexOf(x)>=0)hit++;});return hit/Math.max(A.length,B.length);}
+function t69XFlat(n){return String(n||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'');}
 function t69XSet(h,o){T69X.px[t69HKey(h)]=o;}
 function t69XGet(h){return T69X.px[t69HKey(h)]||null;}
 /* link provider results to our hotels: coordinates + name similarity, each result used once */
 function t69XMatch(hotels,items){var pairs=[];
-  hotels.forEach(function(h){items.forEach(function(it,k){if(it.lat==null||it.lng==null)return;var d=t69Km(h.lat,h.lng,it.lat,it.lng),s=Math.max(t69XScore(h.name,it.t),t69XScore(h.brand+' '+(h.city||''),it.t)*0.9);
-    var ok=(d<=0.12&&s>=0.34)||(d<=0.4&&s>=0.6)||(d<=1.5&&s>=0.85);if(ok)pairs.push({h:h,it:it,k:k,sc:s-d*0.15});});});
+  hotels.forEach(function(h){items.forEach(function(it,k){if(it.lat==null||it.lng==null)return;var d=t69Km(h.lat,h.lng,it.lat,it.lng),s=Math.max(t69XScore(h.name,it.t),t69XScore(h.brand+' '+(h.city||''),it.t)*0.9),a1=t69XFlat(h.name),b1=t69XFlat(it.t);if(a1&&b1&&(b1.indexOf(a1)===0||a1.indexOf(b1)===0))s=Math.max(s,0.9);
+    var ok=(d<=0.12&&s>=0.34)||(d<=0.4&&s>=0.8)||(d<=1.5&&s>=0.9);if(ok)pairs.push({h:h,it:it,k:k,sc:s-d*0.15});});});
   pairs.sort(function(x,y){return y.sc-x.sc;});var usedH={},usedI={},out=[];
   pairs.forEach(function(p){if(usedH[p.h.i]||usedI[p.k])return;usedH[p.h.i]=1;usedI[p.k]=1;out.push(p);});return out;}
 /* the hotels in view, grouped by area (about 12 km) → one geographic search per area */
@@ -7046,27 +7047,35 @@ window.t69XLimit=function(){var cur=T69X.usage?T69X.usage.limit:5,v=prompt('Maxi
   fsPatch('hotelPriceCfg/main',{monthlyLimit:String(v)},true).then(function(){toast('Limit set to $'+v);t69XUsage();}).catch(function(){toast('⚠ Could not save the limit');});};
 window.t69XUsage=function(){return callFn('hotelPrices',{action:'usage'}).then(function(u){if(u&&u.success){T69X.usage=u;var e=document.getElementById('t69XUs');if(e)e.innerHTML=t69XUsageTxt(u);}}).catch(function(){var e=document.getElementById('t69XUs');if(e)e.innerHTML='<span style="opacity:.7">Price service not set up yet</span>';});};
 window.t69XGo=function(force){if(T69X.busy)return;var _fc=document.getElementById('t69XForce');if(_fc&&_fc.checked)force=true;var f=t69HF(),vis=(T69H.shown||[]).slice();
-  if(!vis.length){t69XSay('No hotels in view with these filters — zoom the map to the town first.');return;}
+  if(!vis.length){t69XSay('No hotels on the map with these filters.');return;}
   var today=t69HIso(new Date());if(f.a<today){t69XSay('The check-in date is in the past.');return;}
-  var nights=t69XNights(f.a,f.b);if(nights>30){t69XSay('Google Hotels prices stays up to 30 nights — shorten the dates.');return;}
-  var cl=t69XClusters(vis);if(cl.length>6){t69XSay('The view covers '+cl.length+' areas — zoom in (max 6 areas per check).');return;}
+  var nights=t69XNights(f.a,f.b);if(nights>30){t69XSay('Google Hotels prices stays up to 30 nights \u2014 shorten the dates.');return;}
+  if(vis.length>200){t69XSay('<b>'+vis.length+'</b> hotels on the map \u2014 that is too many for one check (max 200). Zoom in a little or untick a chain.');return;}
+  var cl=t69XClusters(vis);
   T69X.busy=true;var btn=document.getElementById('t69XGo');if(btn)btn.disabled=true;
-  var a=f.a,b=f.b,g=f.g||2,cost=0,calls=0,cached=0,matched=0,err='',allMiss=[],k=0;
-  var next=function(){if(k>=cl.length)return Promise.resolve();var c=cl[k++];t69XSay('⏳ Area '+k+' of '+cl.length+' ('+c.hs.length+' hotels)…');
+  try{toast('\uD83D\uDCB2 Checking prices for '+vis.length+' hotels\u2026');}catch(e){}
+  var a=f.a,b=f.b,g=f.g||2,cost=0,calls=0,cached=0,err='',left=[],k=0,stop=false;
+  var setHit=function(h,it,r){var has=it.pr!=null;t69XSet(h,has?{night:it.pr,total:Math.round(it.pr*nights*100)/100,cur:it.cur||'USD',nights:nights,id:it.id,rv:it.rv,rn:it.rn,at:r.at||Date.now(),a:a,b:b,g:g,src:'Google Hotels',title:it.t,cached:!!r.cached}:{unavail:true,id:it.id,rv:it.rv,rn:it.rn,at:r.at||Date.now(),a:a,b:b,title:it.t});};
+  var note=function(r){if(r.spent!=null)T69X.usage=r;calls++;cost+=r.cost||0;if(r.cached)cached++;};
+  var bad=function(r){if(!r||r.success===false){err=(r&&r.message)||'failed';if(r&&r.overLimit)stop=true;return true;}return false;};
+  var next=function(){if(k>=cl.length||stop)return Promise.resolve();var c=cl[k++];t69XSay('\u23F3 Looking up prices\u2026 '+k+' of '+cl.length);
     var depth=Math.max(18,Math.min(140,Math.ceil(c.hs.length*1.6/18)*18));
     return callFn('hotelPrices',{action:'search',lat:c.lat,lng:c.lng,checkIn:a,checkOut:b,adults:g,depth:depth,force:!!force}).then(function(r){
-      if(!r||r.success===false){err=(r&&r.message)||'failed';if(r&&r.overLimit)k=cl.length;return;}
-      calls++;cost+=r.cost||0;if(r.cached)cached++;if(r.spent!=null)T69X.usage=r;
-      var m=t69XMatch(c.hs,r.items||[]),done={};
-      m.forEach(function(p){done[p.h.i]=1;matched++;var it=p.it,has=it.pr!=null;
-        t69XSet(p.h,has?{night:it.pr,total:Math.round(it.pr*nights*100)/100,cur:it.cur||'USD',nights:nights,id:it.id,rv:it.rv,rn:it.rn,at:r.at||Date.now(),a:a,b:b,g:g,src:'Google Hotels (via DataForSEO)',title:it.t,cached:!!r.cached}:{unavail:true,id:it.id,rv:it.rv,rn:it.rn,at:r.at||Date.now(),a:a,b:b,title:it.t});});
-      c.hs.forEach(function(h){if(!done[h.i]){t69XSet(h,{miss:true,a:a,b:b});allMiss.push(h);}});
+      if(bad(r))return;note(r);var m=t69XMatch(c.hs,r.items||[]),done={};
+      m.forEach(function(p){done[p.h.i]=1;setHit(p.h,p.it,r);});
+      c.hs.forEach(function(h){if(!done[h.i])left.push(h);});
     }).catch(function(e){err=e.message||String(e);}).then(next);};
-  next().then(function(){T69X.busy=false;if(btn)btn.disabled=false;var priced=0,un=0;vis.forEach(function(h){var p=t69XGet(h);if(p&&p.night!=null)priced++;else if(p&&p.unavail)un++;});
-    T69X.last={n:vis.length,priced:priced,un:un,miss:allMiss.length,cost:cost,calls:calls,cached:cached,at:Date.now()};
-    t69XSay((err?'⚠ '+t69Esc(err)+'<br>':'')+'<b>'+priced+'</b> of '+vis.length+' hotels priced · '+un+' not available on these dates · '+allMiss.length+' not found in the price results · '+calls+' search'+(calls===1?'':'es')+' ('+cached+' from cache) · cost <b>$'+cost.toFixed(3)+'</b>');
+  /* hotels the area search did not list: one search by name each (4 at a time) */
+  var oneByOne=function(){var list=left.slice(0,25),skipped=left.length-list.length,idx=0,doneN=0;if(!list.length||stop)return Promise.resolve(skipped);
+    var worker=function(){if(idx>=list.length||stop)return Promise.resolve();var h=list[idx++];
+      return callFn('hotelPrices',{action:'single',lat:h.lat,lng:h.lng,keyword:h.name+' '+(h.city||'')+' '+(h.st||''),checkIn:a,checkOut:b,adults:g,force:!!force}).then(function(r){
+        doneN++;t69XSay('\u23F3 Looking up hotels one by one\u2026 '+doneN+' of '+list.length);if(bad(r))return;note(r);var m=t69XMatch([h],r.items||[]);if(m.length)setHit(h,m[0].it,r);else t69XSet(h,{miss:true,a:a,b:b});}).catch(function(e){err=e.message||String(e);}).then(worker);};
+    return Promise.all([worker(),worker(),worker(),worker()]).then(function(){return skipped;});};
+  next().then(oneByOne).then(function(skipped){T69X.busy=false;if(btn)btn.disabled=false;var priced=0,un=0,miss=0;vis.forEach(function(h){var p=t69XGet(h);if(p&&p.night!=null)priced++;else if(p&&p.unavail)un++;else miss++;});
+    T69X.last={n:vis.length,priced:priced,un:un,miss:miss,cost:cost,calls:calls,cached:cached,at:Date.now()};
+    t69XSay((err?'\u26A0 '+t69Esc(err)+'<br>':'')+'<b>'+priced+'</b> of '+vis.length+' hotels have a price on the map'+(un?' \u00b7 '+un+' have no rooms for these dates':'')+(miss?' \u00b7 '+miss+' could not be found'+(skipped?' (the limit is 25 single look-ups per check)':''):'')+' \u00b7 '+calls+' price look-ups \u00b7 cost <b>$'+cost.toFixed(3)+'</b>'+(cached?' ('+cached+' from cache)':''));
     var us=document.getElementById('t69XUs');if(us&&T69X.usage)us.innerHTML=t69XUsageTxt(T69X.usage);
-    t69HDraw();}).catch(function(e){T69X.busy=false;if(btn)btn.disabled=false;t69XSay('⚠ '+t69Esc(e.message||String(e)));});};
+    t69HDraw();}).catch(function(e){T69X.busy=false;if(btn)btn.disabled=false;t69XSay('\u26A0 '+t69Esc(e.message||String(e)));});};
 /* one hotel that was not found in the area results: its own search by name (1 block) */
 window.t69XOne=function(i){var h=T69H.data.list[i],f=t69HF();if(!h||T69X.busy)return;t69XSay('⏳ Looking up '+t69Esc(h.name)+'…');
   callFn('hotelPrices',{action:'single',lat:h.lat,lng:h.lng,keyword:h.name+' '+(h.city||'')+' '+(h.st||''),checkIn:f.a,checkOut:f.b,adults:f.g||2}).then(function(r){
@@ -7094,16 +7103,14 @@ function t69XPopTxt(h){var p=t69XGet(h);if(!p)return '';var i=h.i,cur=(p.cur&&p.
     +(p.rv?'<br>★ '+(+p.rv).toFixed(1)+' ('+(p.rn||0).toLocaleString()+' reviews)':'')+'<br><span style="opacity:.75">'+t69Esc(p.src)+' · checked '+t69XAt(p)+' · '+t69HShort(p.a)+' → '+t69HShort(p.b)+', '+(p.g||2)+' guests'+(p.cached?' · from cache':'')+'</span>'+tax
     +'<button class="t69t-btn" onclick="t69XInfo('+i+')" title="Shows the official-site price and other sites (about $0.004)">Who sells it?</button><div id="t69XInfo'+i+'" style="font-size:11px"></div></div>';}
 /* price labels on the map ($ per night) */
-function t69XMarks(inV){if(map.getZoom()<9)return;var n=0,star=t69XTaxOk()?'':'*';
-  inV.forEach(function(h){var p=t69XGet(h);if(!p||p.night==null||n>250)return;n++;
-    var m=L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="t69xP" style="border-color:'+t69XBand(p.night)+'">$'+Math.round(p.night)+star+'</div>'}),zIndexOffset:500});
-    m.on('click',function(){t69HNotes().then(function(){L.popup({maxWidth:340}).setLatLng([h.lat,h.lng]).setContent(t69HPopup(h)).openOn(map);});});T69H.layer.addLayer(m);});}
-function t69XBlockHtml(f){return '<div class="t69hLook" style="margin-top:6px"><button class="t69t-btn" id="t69XGo" style="background:var(--accent,#38BDF8);color:#0D1B2E;font-weight:700;font-size:13px;padding:7px 10px" onclick="t69XGo(false)" title="One search per area for the hotels in view, with the dates above">💲 Check prices for visible hotels</button> '
-  +'<label title="Hides checked hotels above this price per night. Hotels without a checked price stay.">max $/night <input type="number" data-f="pm" min="0" step="10" value="'+(f.pm||'')+'" placeholder="off" style="width:64px"></label> '
-  +'<label title="Ask Google again instead of using the saved answer (costs again)"><input type="checkbox" id="t69XForce"> refresh</label>'
+function t69XMarks(inV){if(map.getZoom()<9)return;var n=0;
+  inV.forEach(function(h){var p=t69XGet(h);if(!p||p.night==null||n>400)return;n++;
+    var m=L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="t69xP" style="background:'+T69H_COL[h.ch]+'">$'+Math.round(p.night)+'</div>'}),zIndexOffset:Math.round(2000-p.night)});
+    m.on('click',function(){t69HNotes().then(function(){L.popup({maxWidth:340,offset:[0,-10]}).setLatLng([h.lat,h.lng]).setContent(t69HPopup(h)).openOn(map);});});T69H.layer.addLayer(m);});}
+function t69XBlockHtml(f){return '<div class="t69hLook" style="margin-top:6px"><button class="t69t-btn" id="t69XGo" style="background:var(--accent,#38BDF8);color:#0D1B2E;font-weight:700;font-size:13px;padding:8px 10px;max-width:100%" onclick="t69XGo(false)" title="Looks up the price of every hotel on the map right now, for the dates above">\uD83D\uDCB2 Check prices for visible hotels</button> '
+  +'<label title="Ask again instead of using the saved answer (costs again)"><input type="checkbox" id="t69XForce"> refresh</label>'
   +'<div id="t69XSt" style="margin-top:4px;font-size:12px"></div><div id="t69XUs" style="margin-top:2px;font-size:11px;opacity:.85"></div>'
-  +'<label style="display:block;margin-top:3px;font-size:11px;opacity:.85" title="Tick this only after our test showed the prices include taxes and fees"><input type="checkbox" onchange="t69XTax(this.checked)"'+(t69XTaxOk()?' checked':'')+'> prices include taxes &amp; fees (confirmed)</label>'
-  +'<div style="font-size:11px;opacity:.7;margin-top:2px"><b style="color:#22C55E">●</b> ≤ $120 · <b style="color:#EAB308">●</b> ≤ $150 · <b style="color:#F97316">●</b> ≤ $200 · <b style="color:#EF4444">●</b> above · * = taxes &amp; fees not confirmed. Nothing here changes your bookings or saved prices.</div></div>';}
+  +'<div style="font-size:11px;opacity:.7;margin-top:2px">Prices come from Google Hotels. They show as a label on the map, in the colour of the chain. Nothing here changes your bookings or saved prices.</div></div>';}
 /* ===== end v302 prices ===== */
 /* ---------- add a chain hotel to our locations ---------- */
 function t69HRegionOf(h){return new Promise(function(res){var full=T69H_ABBR_INV[h.st]||'';if(full)return res(full);
@@ -7162,18 +7169,18 @@ window.t69HUseAsHotel=function(i,segId,stopId){var h=T69H.data&&T69H.data.list[i
   t69HAddLocP(h,base.state).then(function(loc){var s2=t69StopFromLoc(loc);s2.sideKind='hotel';s2.arriveBy='';var ix=sg.stops.indexOf(base);sg.stops.splice(ix+1,0,s2);
     saveSegmentToFirestore(sg);try{renderRoutePanel();}catch(e){}try{t69DrawSides();}catch(e){}try{t69PubSoon();}catch(e){}
     toast('🏨 '+h.name+' is now the hotel of '+(base.name||'this stop'));btns.forEach(function(b){b.disabled=false;});}).catch(function(e){btns.forEach(function(b){b.disabled=false;});if(String(e.message)!=='no state')toast('⚠ '+(e.message||e));});};
-var T69H_CSS='.t69hPanel{position:fixed;top:112px;right:14px;width:330px;max-height:calc(100vh - 140px);overflow:auto;z-index:1500;background:var(--surface2,#1e2538);border:1px solid var(--border,#2b3a52);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text,#e8eef5);box-shadow:0 8px 28px rgba(0,0,0,.4)}'
+var T69H_CSS='.t69hPanel{position:fixed;top:112px;right:14px;width:330px;max-height:calc(100vh - 140px);overflow-y:auto;overflow-x:hidden;z-index:1500;background:var(--surface2,#1e2538);border:1px solid var(--border,#2b3a52);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text,#e8eef5);box-shadow:0 8px 28px rgba(0,0,0,.4)}'
  +'.t69hChs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0}.t69hChs label{cursor:pointer;display:inline-flex;align-items:center;gap:3px}'
  +'.t69hSel,.t69hPanel input[type=date],.t69hPanel input[type=number],.t69hChs select{background:var(--card,#16203a);border:1px solid var(--border,#2b3a52);border-radius:6px;color:var(--text,#e8eef5);font-size:12px;padding:4px 6px}.t69hSel{width:100%;margin:2px 0}'
  +'.t69hLook{margin:8px 0 4px;line-height:2}.t69hLook b[id]{color:var(--accent,#5BC0F8);font-weight:600;margin-left:3px}.t69hCnt{margin-top:6px}.t69hFoot{color:var(--muted,#7EAAC8);font-size:10.5px;margin-top:6px}'
  +'.t69hB{color:#fff;border-radius:4px;padding:0 5px;font-size:10px;font-weight:700}.t69hSub{font-size:11.5px;color:var(--muted,#7EAAC8);margin-top:2px}.t69hPop .t69hSub{color:#556}'
  +'.t69hBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.t69hBtns .t69t-btn{font-size:11px;padding:3px 8px}.t69hNote{display:block;font-size:11.5px;color:#10B981;margin-top:3px}'
  +'.t69hRow{border-top:1px solid var(--border,#2b3a52);padding:8px 2px}'
- +'.t69hPx{display:inline-flex;align-items:center;gap:4px}.t69hBkS{max-width:200px;font-size:12px;margin-left:4px}.t69xP{position:absolute;transform:translate(-50%,-150%);background:#fff;color:#111;border:2.5px solid #999;border-radius:10px;font:700 11px/1.15 system-ui,sans-serif;padding:1px 5px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto}.t69hPxI{width:86px;background:var(--card,#16203a);border:1px solid var(--border,#2b3a52);border-radius:6px;color:var(--text,#e8eef5);font-size:12px;padding:3px 6px}.t69hPop .t69hPxI{background:#fff;color:#222;border-color:#bbb}'
+ +'.t69hPx{display:inline-flex;align-items:center;gap:4px}.t69hBkS{max-width:200px;font-size:12px;margin-left:4px}.t69xP{position:absolute;transform:translate(-50%,-50%);color:#fff;border:2px solid #fff;border-radius:12px;font:800 12px/1.1 system-ui,sans-serif;padding:3px 7px;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.55);text-shadow:0 1px 1px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}.t69hPxI{width:86px;background:var(--card,#16203a);border:1px solid var(--border,#2b3a52);border-radius:6px;color:var(--text,#e8eef5);font-size:12px;padding:3px 6px}.t69hPop .t69hPxI{background:#fff;color:#222;border-color:#bbb}'
  +'.t69hList{margin-top:6px;border-top:1px solid var(--border,#2b3a52);max-height:40vh;overflow:auto}.t69hLi{padding:5px 2px;border-bottom:1px solid rgba(127,127,127,.15);cursor:pointer}.t69hLi:hover{background:rgba(91,192,248,.08)}.t69hLi b{font-size:12px}'
  +'.t69hHead{display:flex;align-items:center;gap:6px}.t69hHead .t69hCnt{margin:0;font-size:12px}.t69hTg{font-size:11px;padding:3px 8px}.t69hPanel.showF #t69HTgF,.t69hPanel.showL #t69HTgL{background:var(--accent,#5BC0F8);color:#06121f}'
  +'.t69hPanel:not(.showF) .t69hF{display:none}.t69hPanel:not(.showL) #t69HList{display:none}.t69hF{margin-top:6px}'
- +'.t69hG{display:grid;grid-template-columns:76px 1fr;gap:7px 8px;align-items:center;margin:4px 0 2px}.t69hL{color:var(--muted,#7EAAC8);font-size:11px;font-weight:600}.t69hR{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.t69hR label{cursor:pointer;display:inline-flex;align-items:center;gap:3px}'
+ +'.t69hG{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px 8px;align-items:center;margin:4px 0 2px}.t69hL{color:var(--muted,#7EAAC8);font-size:11px;font-weight:600}.t69hR{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-width:0}.t69hR select,.t69hR input[type=search]{max-width:100%;box-sizing:border-box}.t69hLook input[type=date]{max-width:132px}.t69hR label{cursor:pointer;display:inline-flex;align-items:center;gap:3px}'
  +'.t69hR select,.t69hR input[type=number]{background:var(--card,#16203a);border:1px solid var(--border,#2b3a52);border-radius:6px;color:var(--text,#e8eef5);font-size:12px;padding:4px 6px}.t69hHint{color:var(--muted,#7EAAC8);font-size:10.5px;flex-basis:100%}'
  +'.t69hGrip{display:none}'
  +'@media (max-width:700px){.t69hPanel{top:auto;bottom:62px;left:6px;right:6px;width:auto;max-height:none;padding:4px 9px 8px;border-radius:12px 12px 10px 10px;display:flex;flex-direction:column;transition:height .2s}'
