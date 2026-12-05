@@ -1,5 +1,7 @@
 'use strict';
-/* Travellers 1969 — newsletter tools for Claude (v1, 3 Dec 2026)
+/* Travellers 1969 — newsletter tools for Claude (v2, 5 Dec 2026)
+   v2: brevoAddContacts (adds/updates people in ONE named list, e.g. "Friends & family"; never removes),
+       campaigns may go to several lists (listIds), test mails also to Serge's own Gmail.
    Called only through claudeAccess (needs the secret Claude key). Uses the BREVO_KEY secret, never shown.
    - nlUploadImage: stores a newsletter image in Firestore (newsletterImages); it is served publicly by
      claudeAccess?img=<id> so mail clients can show it.
@@ -8,7 +10,7 @@
    Never deletes anything, never sends immediately, never changes who is on the list. */
 const LIST_ID = 3;
 const SENDER = { name: 'Travellers 1969', email: 'btravellers1969@gmail.com' };
-const TEST_OK = ['btravellers1969@gmail.com'].concat(String(process.env.TEST_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+const TEST_OK = ['btravellers1969@gmail.com', 'sergepilaet@gmail.com'].concat(String(process.env.TEST_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 const ID_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
 
 async function brevo(method, path, body) {
@@ -25,6 +27,7 @@ async function brevo(method, path, body) {
 }
 function mailFields(b) {
   const o = {};
+  if (Array.isArray(b.listIds) && b.listIds.length) o.recipients = { listIds: b.listIds.map(n => parseInt(n, 10)).filter(n => n > 0).slice(0, 10) };
   if (b.name) o.name = String(b.name).slice(0, 200);
   if (b.subject) o.subject = String(b.subject).slice(0, 300);
   if (b.previewText !== undefined) o.previewText = String(b.previewText).slice(0, 300);
@@ -59,6 +62,33 @@ async function handle(db, op, b, log) {
       const j = await brevo('GET', '/contacts/lists/' + LIST_ID + '/contacts?limit=500&offset=0');
       return { count: j.count, contacts: (j.contacts || []).map(c => ({ email: c.email, name: (c.attributes || {}).FIRSTNAME || '', source: (c.attributes || {}).SOURCE || '', created: c.createdAt, blocked: !!c.emailBlacklisted })) };
     }
+    case 'brevoListLists': {
+      const j = await brevo('GET', '/contacts/lists?limit=50&offset=0');
+      return { lists: (j.lists || []).map(l => ({ id: l.id, name: l.name, subscribers: l.uniqueSubscribers || l.totalSubscribers || 0 })) };
+    }
+    case 'brevoAddContacts': {   /* {listName:"Friends & family", contacts:[{email, firstName?, lastName?}]} — creates the list if needed, adds/updates, never removes */
+      const name = String(b.listName || '').trim().slice(0, 60);
+      if (!name) throw new Error('listName needed');
+      const list = Array.isArray(b.contacts) ? b.contacts.slice(0, 200) : [];
+      if (!list.length) throw new Error('contacts needed');
+      const all = await brevo('GET', '/contacts/lists?limit=50&offset=0');
+      let L = (all.lists || []).find(x => x.name === name);
+      if (!L) {
+        const f = await brevo('GET', '/contacts/folders?limit=10&offset=0');
+        const folderId = ((f.folders || [])[0] || {}).id; if (!folderId) throw new Error('no Brevo folder found');
+        L = await brevo('POST', '/contacts/lists', { name, folderId });
+      }
+      const done = [], failed = [];
+      for (const c of list) {
+        const email = String(c.email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) { failed.push({ email, error: 'bad email' }); continue; }
+        const attributes = {}; if (c.firstName) attributes.FIRSTNAME = String(c.firstName).slice(0, 60); if (c.lastName) attributes.LASTNAME = String(c.lastName).slice(0, 60);
+        try { await brevo('POST', '/contacts', { email, attributes, listIds: [L.id], updateEnabled: true }); done.push(email); }
+        catch (e) { failed.push({ email, error: String(e.message).slice(0, 150) }); }
+      }
+      await log(db, { op, listId: L.id, listName: name, added: done.length, failed: failed.length });
+      return { ok: true, listId: L.id, listName: name, added: done.length, failed };
+    }
     case 'brevoListSenders': {
       const j = await brevo('GET', '/senders');
       return { senders: (j.senders || []).map(s => ({ id: s.id, name: s.name, email: s.email, active: s.active })) };
@@ -66,7 +96,7 @@ async function handle(db, op, b, log) {
     case 'brevoCreateCampaignDraft': {
       const f = mailFields(b);
       if (!f.name || !f.subject || !f.htmlContent) throw new Error('name, subject and htmlContent are needed');
-      const j = await brevo('POST', '/emailCampaigns', Object.assign(f, { sender: SENDER, replyTo: SENDER.email, recipients: { listIds: [LIST_ID] } }));
+      const j = await brevo('POST', '/emailCampaigns', Object.assign({ recipients: { listIds: [LIST_ID] } }, f, { sender: SENDER, replyTo: SENDER.email }));
       await log(db, { op, id: j.id, name: f.name, subject: f.subject });
       return { ok: true, id: j.id, link: 'https://app.brevo.com/marketing-campaign/edit/' + j.id };
     }
