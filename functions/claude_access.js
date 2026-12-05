@@ -1,5 +1,5 @@
 'use strict';
-/* Travellers 1969 — private access for Claude (v7, 30 Nov 2026)
+/* Travellers 1969 — private access for Claude (v8, 3 Dec 2026)
    One HTTPS function, protected by a long secret key (functions/.env → CLAUDE_KEY=…, never in GitHub).
    Read: only trips, locations, the public follower pages, stop codes, hotel notes and its own log
    (not the followers' email addresses, not the settings/keys in config).
@@ -13,6 +13,10 @@
        route, segment, tripInfo, places, place, backups, addStop, moveStop, reorderStops, deleteStop, addSegment, deleteSegment,
        restoreBackup, addPlace, patchPlace, trashPlace, restorePlace, and patchFull (= any fields incl. lists/maps + remove).
        All v1–v6 operations stay exactly as they were. Log lines of these operations carry by:"claude".
+   v8 (3 Dec 2026): newsletter tools (code in brevo_news.js): nlUploadImage, brevoListContacts, brevoListSenders,
+       brevoCreateCampaignDraft, brevoUpdateCampaignDraft, brevoGetCampaign, brevoSendTest, brevoScheduleCampaign (only with
+       confirm "SERGE-OK"), brevoCreateDoiTemplate. Never deletes, never sends at once. Newsletter images are served
+       publicly (only images) at claudeAccess?img=<id>. Uses the existing BREVO_KEY secret.
    Before the first change (and then at most every 30 minutes) a backup of the whole trip is saved in
    trips/<trip>/backups — the planner shows it under ⋯ More → Backups. Every change is written to claudeLog. */
 const functions = require('firebase-functions/v1');
@@ -89,6 +93,10 @@ async function log(db, entry) {
 
 async function handle(db, b) {
   const op = String(b.op || '');
+  if (/^(nlUploadImage|brevo)/.test(op)) {   /* v8: newsletter tools */
+    const r = await require('./brevo_news.js').handle(db, op, b, log);
+    if (r !== null) return r;
+  }
   switch (op) {
     case 'ping': return { ok: true, time: new Date().toISOString(), v: 7 };
     case 'patchFull': return shared(db, 'patch', b, 'claude');
@@ -259,12 +267,16 @@ async function handle(db, b) {
     }
     default:
       if (SHARED[op]) return shared(db, op, b, 'claude');
-      throw new Error('unknown op: ' + op + ' (ping, trips, dump, get, list, backup, patch, patchFull, setDates, trashLocs, restoreLocs, clearScore, setScores, setEpisodes, setContacts, log, ' + Object.keys(SHARED).join(', ') + ')');
+      throw new Error('unknown op: ' + op + ' (ping, trips, dump, get, list, backup, patch, patchFull, setDates, trashLocs, restoreLocs, clearScore, setScores, setEpisodes, setContacts, log, nlUploadImage, brevoListContacts, brevoListSenders, brevoCreateCampaignDraft, brevoUpdateCampaignDraft, brevoGetCampaign, brevoSendTest, brevoScheduleCampaign, brevoCreateDoiTemplate, ' + Object.keys(SHARED).join(', ') + ')');
   }
 }
 
 exports._handle = handle;
-exports.claudeAccess = functions.region('europe-west1').runWith({ timeoutSeconds: 120, memory: '512MB' }).https.onRequest(async (req, res) => {
+exports.claudeAccess = functions.region('europe-west1').runWith({ timeoutSeconds: 120, memory: '512MB', secrets: ['BREVO_KEY'] }).https.onRequest(async (req, res) => {
+  if (req.method === 'GET' && req.query && req.query.img) {   /* v8: public newsletter images only */
+    try { await require('./brevo_news.js').serveImage(admin.firestore(), req.query.img, res); } catch (e) { res.status(500).send('error'); }
+    return;
+  }
   res.set('Cache-Control', 'no-store');
   const body = (req.body && typeof req.body === 'object') ? req.body : {};
   const key = req.get('x-claude-key') || body.key;   /* never in the address: addresses end up in logs */
