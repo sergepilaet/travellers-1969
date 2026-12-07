@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v308  (stop window in frames, share panel cleaned, drive share dot)
+     Version : v309  (Google Hotels with place and dates, stays overview)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2038,12 +2038,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v308</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v309</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v308</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v309</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2512,7 +2512,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v308</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v309</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -6909,9 +6909,11 @@ window.t69HPriceSave=function(i,a,b){var h=T69H.data&&T69H.data.list[i];if(!h)re
   fsPatch('hotelNotes/all',o,true).then(function(){toast(v?'💲 $'+v.p+' saved for '+h.name:'Price removed');}).catch(function(){toast('⚠ Could not save the price');});
   t69HEnsure();if(T69H.on)t69HDraw();try{if(window._t69HNearRedraw&&document.getElementById('t69HNearList'))window._t69HNearRedraw();}catch(e){}};
 /* ===== v298: price button for a planned/booked hotel (any hotel on the route, not only chain-map ones) ===== */
+window.t69GHUrl=function(q,a,b,P){var e=encodeURIComponent;q=String(q||'').replace(/\s*[—–-]\s*hotel\s*tbd.*$/i,'').replace(/\btbd\b/gi,'').replace(/\s*\/\s*/g,' ').replace(/\s+/g,' ').trim();
+  return 'https://www.google.com/travel/hotels/'+e(q)+'?q='+e(q)+(a&&b?'&checkin='+a+'&checkout='+b:'')+'&adults='+(P||2)+'&hl=en&gl=us';};
 function t69HotelIsh(st){if(!st)return false;if(/^\s*(home|thuis)\b/i.test(st.name||''))return false;var L=null;try{L=t69StopLoc(st);}catch(e){}
   if(!t69IsLodging(st,L))return false;var c=String((L&&L.category)||st.category||'')+' '+String(st.name||'');return st.sideKind==='hotel'||/hotel|motel|\binn\b|lodg|suites|resort|b&b|bed and breakfast/i.test(c);}
-function t69HotelDates(seg,st){var r=null;try{r=t69StopDR(seg,st);}catch(e){}var a=r&&t69PD(r.arrivalDate),b=r&&t69PD(r.departureDate);if(!a)return null;a=t69Day0(a);b=b?t69Day0(b):null;if(!b||b<=a)b=t69AddDays(a,1);
+function t69HotelDates(seg,st){var r=null;try{r=t69StopDR(seg,st);}catch(e){}if(!r||!t69PD(r.arrivalDate)){try{r=t69StayDR(seg,st)||r;}catch(e){}}var a=r&&t69PD(r.arrivalDate),b=r&&t69PD(r.departureDate);if(!a)return null;a=t69Day0(a);b=b?t69Day0(b):null;if(!b||b<=a)b=t69AddDays(a,1);
   return {a:t69HIso(a),b:t69HIso(b),n:t69DDiff(a,b)};}
 function t69HotelMatch(st){var d=T69H.data;if(!d||!d.list||st.lat==null||st.lng==null)return null;var best=null,bd=0.45,la=+st.lat,lo=+st.lng,kx=Math.cos(la*Math.PI/180)*111.32;
   for(var k=0;k<d.list.length;k++){var h=d.list[k];var dy=(h.lat-la)*110.57;if(dy>bd||dy<-bd)continue;var dx=(h.lng-lo)*kx,q=Math.sqrt(dx*dx+dy*dy);if(q<bd){bd=q;best=h;}}
@@ -6930,11 +6932,11 @@ window.t69HotelMapGo=function(segId,stopId){var sg=null,st=null;(routeSegments||
     if(st.lat!=null&&st.lng!=null)map.setView([+st.lat,+st.lng],12);setTimeout(function(){if(T69H.on)t69HDraw();},350);toast('\uD83C\uDFE8 Chain hotels for '+t69HShort(dd.a)+' \u2192 '+t69HShort(dd.b));};
   if(!T69H.on){t69HToggle();var n=0,w=setInterval(function(){if((document.getElementById('t69HA')&&document.getElementById('t69HB'))||++n>60){clearInterval(w);go();}},150);}else go();};
 window.t69HotelPriceGo=function(segId,stopId,kind){var sg=null,st=null;(routeSegments||[]).forEach(function(g){if(g.id===segId)(g.stops||[]).forEach(function(x){if(x.id===stopId){sg=g;st=x;}});});if(!st)return;
-  var dd=t69HotelDates(sg,st);if(!dd){toast('Give this stay an arrival and departure date first');}
-  var a=dd?dd.a:'',b=dd?dd.b:'',nm=String(st.name||'')+(st.state?' '+st.state:''),e=encodeURIComponent;
-  var g='https://www.google.com/travel/search?q='+e(nm+(dd?' '+a+' to '+b:''));var url=g;
-  if(kind==='brand'){var m=t69HotelMatch(st);if(m&&dd)url=t69HRateUrl(m,a,b,2);
-    else{var L=null;try{L=t69StopLoc(st);}catch(x){}var w=L&&L.website&&L.website!=='N/A'?L.website:'';if(!m&&w&&/^https?:/i.test(w)){url=g;}}}
+  var dd=t69HotelDates(sg,st),a=dd?dd.a:'',b=dd?dd.b:'',P=2;try{P=t69CostCfg().people||2;}catch(e){}
+  var tbd=/tbd|to be decided|hotel\s*$/i.test(String(st.name||'')),nm=tbd?('hotels in '+String(st.name||'')+(st.state?' '+st.state:'')):(String(st.name||'')+(st.state?' '+st.state:''));
+  var url=t69GHUrl(nm,a,b,P);
+  if(kind==='brand'&&dd&&!tbd){var m=t69HotelMatch(st);if(m)url=t69HRateUrl(m,a,b,P);}
+  if(!dd)toast('No dates on this stay yet \u2014 opened without dates');
   window.open(url,'_blank','noopener');};
 /* ===== end v298 hotel price ===== */
 function t69HShort(iso){var p=String(iso||'').split('-');return p.length===3?((+p[2])+' '+T69_MON[+p[1]-1]):'';}
@@ -7421,7 +7423,7 @@ var T69_STAYSITES=[
   {k:'booking',n:'Booking.com',g:'Hotels',d:1,u:function(q,a,b,P){return 'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(q)+(a?'&checkin='+a+'&checkout='+b:'')+'&group_adults='+P+'&no_rooms=1';}},
   {k:'hotels',n:'Hotels.com',g:'Hotels',d:1,u:function(q,a,b,P){return 'https://www.hotels.com/Hotel-Search?destination='+encodeURIComponent(q)+(a?'&startDate='+a+'&endDate='+b:'')+'&adults='+P;}},
   {k:'expedia',n:'Expedia',g:'Hotels',d:1,u:function(q,a,b,P){return 'https://www.expedia.com/Hotel-Search?destination='+encodeURIComponent(q)+(a?'&startDate='+a+'&endDate='+b:'')+'&adults='+P;}},
-  {k:'ghotels',n:'Google Hotels',g:'Hotels',d:0,u:function(q,a,b){return 'https://www.google.com/travel/search?q='+encodeURIComponent('hotels in '+q+(a?' '+a+' to '+b:''));}},
+  {k:'ghotels',n:'Google Hotels',g:'Hotels',d:0,u:function(q,a,b,P){return t69GHUrl('hotels in '+q,a,b,P);}},
   {k:'airbnb',n:'Airbnb',g:'Rentals',d:1,u:function(q,a,b,P){return 'https://www.airbnb.com/s/'+encodeURIComponent(q)+'/homes?adults='+P+(a?'&checkin='+a+'&checkout='+b:'');}},
   {k:'vrbo',n:'Vrbo',g:'Rentals',d:1,u:function(q,a,b,P){return 'https://www.vrbo.com/search?destination='+encodeURIComponent(q)+(a?'&startDate='+a+'&endDate='+b:'')+'&adults='+P;}},
   {k:'hipcamp',n:'Hipcamp',g:'Camping',d:0,u:function(q){return 'https://www.hipcamp.com/en-US/search?q='+encodeURIComponent(q);}},
