@@ -1,5 +1,5 @@
 'use strict';
-/* Travellers 1969 — private access for Claude (v8, 3 Dec 2026)
+/* Travellers 1969 — private access for Claude (v9, 8 Dec 2026)
    One HTTPS function, protected by a long secret key (functions/.env → CLAUDE_KEY=…, never in GitHub).
    Read: only trips, locations, the public follower pages, stop codes, hotel notes and its own log
    (not the followers' email addresses, not the settings/keys in config).
@@ -17,13 +17,17 @@
        brevoCreateCampaignDraft, brevoUpdateCampaignDraft, brevoGetCampaign, brevoSendTest, brevoScheduleCampaign (only with
        confirm "SERGE-OK"), brevoCreateDoiTemplate. Never deletes, never sends at once. Newsletter images are served
        publicly (only images) at claudeAccess?img=<id>. Uses the existing BREVO_KEY secret.
+   v9 (8 Dec 2026): understands Planner v311/v312 — same integrity rules as the planner and as gptAccess v4 (shared modules gpt_access.js + t69_rules.js):
+       relations (baseStopId, excursion loops, shared borders, alternative stays), privacy 'hide wins', no orphan dates, no double costs.
+       The old patch and setDates operations now run through the same engine (so they can no longer leave a trip inconsistent).
+       New operations: selectAlt, integrity. route/segment carry the relation fields. Optional requestId on every write = safe to repeat.
    Before the first change (and then at most every 30 minutes) a backup of the whole trip is saved in
    trips/<trip>/backups — the planner shows it under ⋯ More → Backups. Every change is written to claudeLog. */
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const shared = require('./gpt_access.js').shared;   /* v7: the shared trip-editing operations */
-const SHARED = { route: 1, segment: 1, tripInfo: 1, places: 1, place: 1, backups: 1, addStop: 1, moveStop: 1, reorderStops: 1, deleteStop: 1,
+const SHARED = { selectAlt: 1, integrity: 1, route: 1, segment: 1, tripInfo: 1, places: 1, place: 1, backups: 1, addStop: 1, moveStop: 1, reorderStops: 1, deleteStop: 1,
   addSegment: 1, deleteSegment: 1, restoreBackup: 1, addPlace: 1, patchPlace: 1, trashPlace: 1, restorePlace: 1 };
 
 const READ_OK = /^(trips|locations|locationsTrash|public|socialCodes|hotelNotes|contacts|claudeLog)(\/|$)/;
@@ -98,7 +102,7 @@ async function handle(db, b) {
     if (r !== null) return r;
   }
   switch (op) {
-    case 'ping': return { ok: true, time: new Date().toISOString(), v: 7 };
+    case 'ping': return { ok: true, time: new Date().toISOString(), v: 9, features: ['relations', 'selectAlt', 'integrity', 'requestId', 'ifBefore', 'blockMove'] };
     case 'patchFull': return shared(db, 'patch', b, 'claude');
     case 'trips': {
       const docs = (await db.collection('trips').get()).docs;
@@ -123,45 +127,18 @@ async function handle(db, b) {
       const trip = cleanPath(b.trip); const r = await backup(db, trip, String(b.reason || 'by Claude').slice(0, 200));
       await log(db, { op, trip, backup: r.id }); return { ok: true, backup: r };
     }
-    case 'patch': {
+    case 'patch': {   /* v9: runs through the shared engine (links, order, borders, dates stay consistent) */
       const p = cleanPath(b.path);
       if (!WRITE_OK.test(p)) throw new Error('writing is only allowed in trips: a trip, segment or stop document');
       const f = b.fields; if (!f || typeof f !== 'object' || Array.isArray(f) || !Object.keys(f).length) throw new Error('fields missing');
       if ('stopDates' in f) throw new Error('dates go through op setDates');
       Object.keys(f).forEach(k => { const v = f[k]; if (v !== null && typeof v === 'object') throw new Error('field ' + k + ': only text, numbers, true/false or null'); });
-      const ref = db.doc(p), cur = await ref.get();
-      if (!cur.exists && !b.create) throw new Error('document does not exist: ' + p + ' (send create:true to make a new one)');
-      const trip = p.split('/')[1], bk = await autoBackup(db, trip), before = {}, old = cur.data() || {};
-      Object.keys(f).forEach(k => { before[k] = plain(old[k]); });
-      await ref.set(f, { merge: true });
-      await log(db, { op, path: p, before: JSON.stringify(before).slice(0, 4000), after: JSON.stringify(f).slice(0, 4000), backup: bk.id });
-      return { ok: true, path: p, before, backup: bk.id };
+      return shared(db, 'patch', { path: p, fields: f, create: b.create, reason: b.reason, ifBefore: b.ifBefore, requestId: b.requestId }, 'claude');
     }
-    case 'setDates': {
-      const trip = cleanPath(b.trip), seg = cleanPath(b.seg), dates = b.dates || {}, clear = Array.isArray(b.clear) ? b.clear.map(String) : [];
+    case 'setDates': {   /* v9: same engine as gptAccess (twin border stops, alternatives and orphan dates are handled) */
+      const trip = cleanPath(b.trip), seg = cleanPath(b.seg || b.segId);
       if (/\//.test(trip) || /\//.test(seg)) throw new Error('bad trip or segment id');
-      if (!Object.keys(dates).length && !clear.length) throw new Error('nothing to change');
-      const ref = db.doc('trips/' + trip + '/segments/' + seg), cur = await ref.get();
-      if (!cur.exists) throw new Error('segment not found');
-      const ids = {}; (await ref.collection('stops').get()).docs.forEach(d => { ids[d.id] = 1; });
-      const clean = {};
-      Object.keys(dates).forEach(id => {
-        if (!ids[id]) throw new Error('stop ' + id + ' is not in segment ' + seg);
-        const d = dates[id]; if (!d || typeof d !== 'object') throw new Error('dates of ' + id + ' missing');
-        const o = {};
-        ['arrivalDate', 'departureDate'].forEach(k => { if (k in d) { if (!DMY.test(String(d[k]))) throw new Error(k + ' must be DD/MM/YYYY'); o[k] = String(d[k]); } });
-        ['arrivalTime', 'departureTime'].forEach(k => { if (k in d) { if (!HM.test(String(d[k]))) throw new Error(k + ' must be HH:MM'); o[k] = String(d[k]); } });
-        if ('syncCalendar' in d) o.syncCalendar = !!d.syncCalendar;
-        if (!Object.keys(o).length) throw new Error('no date fields for ' + id);
-        clean[id] = o;
-      });
-      clear.forEach(id => { if (!ids[id]) throw new Error('stop ' + id + ' is not in segment ' + seg); });
-      const bk = await autoBackup(db, trip), was = (cur.data() || {}).stopDates || {}, before = {};
-      Object.keys(clean).concat(clear).forEach(id => { before[id] = plain(was[id]) || null; });
-      if (Object.keys(clean).length) await ref.set({ stopDates: clean }, { merge: true });
-      for (const id of clear) await ref.update(new admin.firestore.FieldPath('stopDates', id), admin.firestore.FieldValue.delete());
-      await log(db, { op, trip, seg, before: JSON.stringify(before).slice(0, 4000), after: JSON.stringify(clean).slice(0, 4000), cleared: clear.join(' '), backup: bk.id });
-      return { ok: true, before, backup: bk.id };
+      return shared(db, 'setDates', { trip, segId: seg, dates: b.dates, clear: b.clear, reason: b.reason, force: b.force, requestId: b.requestId }, 'claude');
     }
     case 'trashLocs': {   /* move places to the bin: the whole place is copied to locationsTrash first */
       const items = Array.isArray(b.items) ? b.items : []; if (!items.length || items.length > 100) throw new Error('1 to 100 items');

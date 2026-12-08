@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v312  (v311 relations + safe retry of failed saves, border alternatives, old-version guard)
+     Version : v314  (v311 relations + safe retry of failed saves, border alternatives, old-version guard)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2040,7 +2040,7 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v312</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v314</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
@@ -2514,7 +2514,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v312</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v314</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -4227,7 +4227,7 @@ function fsPatch(path,obj,onlyThese,mustExist){
   return fsHeaders().then(function(h){
     var body=JSON.stringify({fields:objToFsFields(obj)});
     var url=fsUrl(path);
-    /* v312: updating a stop that we know exists must never re-create it (somebody may have deleted it meanwhile) */
+    /* v314: updating a stop that we know exists must never re-create it (somebody may have deleted it meanwhile) */
     if(mustExist)url+=(url.indexOf('?')<0?'?':'&')+'currentDocument.exists=true';
     /* onlyThese: write just these fields and leave the rest of the document alone (e.g. a segment's stopDates) */
     if(onlyThese)url+=Object.keys(obj).map(function(k){return '&updateMask.fieldPaths='+encodeURIComponent(k);}).join('');
@@ -4936,7 +4936,7 @@ function t69StopData(stop,i){return {
       baseStopId:stop.baseStopId||'',excursionGroupId:stop.excursionGroupId||'',excursionOrder:+stop.excursionOrder||0,excOptional:!!stop.excOptional,sharedBoundaryId:stop.sharedBoundaryId||'',altOf:stop.altOf||''};}
 function t69MarkLoaded(seg){seg._known={};(seg.stops||[]).forEach(function(st,i){if(!st.id)return;seg._known[st.id]=1;
   var d=t69StopData(st,i);d.order=(typeof st.order==='number')?st.order:i+1;Object.defineProperty(st,'_fs',{value:seg.id+'|'+JSON.stringify(d),writable:true,configurable:true,enumerable:false});});}
-/* ===== v312: failed saves =====
+/* ===== v314: failed saves =====
    - transient (no connection, 408/429/5xx): retried at most 5 times (2s 5s 10s 20s 40s)
    - permanent (400 invalid, 403 not allowed): never retried, shown at once
    - gone (404: the stop was deleted elsewhere): the stop is removed here too, never re-created
@@ -7058,7 +7058,7 @@ window.t69IntegrityRun=function(){
   if(!libOk)out.push({sev:'info',code:'LIB_NOT_LOADED',segNo:'',segId:'',stop:'',stopCode:'',stopId:'',problem:'Location library not loaded, so broken library links were not checked.',cause:'',fix:'Open the route list once, then run the check again.'});
   return {segs:segs.length,stops:segs.reduce(function(n,s){return n+(s.stops||[]).length;},0),issues:out};};
 window.t69IntegrityText=function(r){var by={critical:[],warning:[],info:[]};r.issues.forEach(function(i){by[i.sev].push(i);});
-  var L=['Travellers 1969 - integrity check (read only)','Version v312 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
+  var L=['Travellers 1969 - integrity check (read only)','Version v314 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
   ['critical','warning','info'].forEach(function(sv){if(!by[sv].length)return;L.push('== '+sv.toUpperCase()+' ==');by[sv].forEach(function(i){L.push('['+i.code+'] seg '+(i.segNo||'-')+' ('+(i.segId||'-')+') | '+(i.stop?i.stop+' ('+i.stopCode+', '+i.stopId+')':'-')+'\n   Problem: '+i.problem+(i.cause?'\n   Cause: '+i.cause:'')+(i.fix?'\n   Suggested fix: '+i.fix:''));});L.push('');});return L.join('\n');};
 window.t69IntegrityDlg=function(){
   if(!routeSegments||!routeSegments.length){toast('Open a trip with a route first');return;}
@@ -7284,7 +7284,7 @@ function t69PairDates(aEl,bEl,days,lblA,lblB){if(!aEl||!bEl)return;days=days==nu
    sideKind 'alt' + altOf   alternative stay for the active stay (altOf = id of the active stay); never counted until selected */
 window.T69V311=1;
 function t69IsAlt(st){return !!st&&st.sideKind==='alt';}
-/* v312: fingerprint of a segment's layout (order of stop ids + side kind).  Written with the links; an older app version that reorders / adds / deletes
+/* v314: fingerprint of a segment's layout (order of stop ids + side kind).  Written with the links; an older app version that reorders / adds / deletes
    stops does not update it.  Reader: signature matches -> the stored links are current (links win); signature differs -> somebody moved things after the
    links were written -> the list position wins.  Same function as layoutSig() in the connector's t69_rules.js. */
 window.t69LayoutSig=function(seg){var st=(seg&&seg.stops)||[],s=st.map(function(x){return x.id+':'+(x.sideKind||'');}).join('|'),h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(36)+'.'+st.length;};
@@ -7376,7 +7376,7 @@ window.t69AltSelect=function(segId,altId,opts){var f=t69FindStop(segId,altId);if
   var sg=f.sg,alt=f.st,bi=t69BaseIx(sg,f.i),act=sg.stops[bi];if(!act)return {ok:false,msg:'No active stay found.'};
   if(act.booked&&!alt.booked&&!(opts&&opts.force))return {ok:false,needForce:true,msg:'The current stay \u201C'+(act.name||'')+'\u201D is marked as booked. Choosing another stay does not cancel it.'};
   var _tw=t69Twins(f.si,bi);
-  if(_tw.length>1){   /* v312: a border stop is stored twice: both records keep their identity (id, border id, dates, position) and swap their CONTENT, so no segment has to be re-divided */
+  if(_tw.length>1){   /* v314: a border stop is stored twice: both records keep their identity (id, border id, dates, position) and swap their CONTENT, so no segment has to be re-divided */
     var PF=window.T69_PLACE_FIELDS,CF=window.T69_COST_FIELDS,keep={},o2=routeSegments[_tw[1][0]].stops[_tw[1][1]],sg2=routeSegments[_tw[1][0]];
     PF.forEach(function(k){keep[k]=act[k];});
     PF.forEach(function(k){if(alt[k]===undefined)delete act[k];else act[k]=alt[k];if(keep[k]===undefined)delete alt[k];else alt[k]=keep[k];});
@@ -7398,7 +7398,12 @@ window.t69AltSelect=function(segId,altId,opts){var f=t69FindStop(segId,altId);if
     saveSegmentToFirestore(sg);try{renderRoutePanel();drawAllSegments({keepView:true});}catch(e){}try{t69PubSoon();}catch(e){}}
   return {ok:true,msg:'“'+(alt.name||'')+'” is now the active stay; “'+(act.name||'')+'” is kept as an alternative.',active:alt,old:act};};
 /* ---- 6. public map: hidden stops are never part of any public line ---- */
-async function t69SegGeomPub(sg){var hid=function(st){return !!st.hidePublic;};
+async function t69SegGeomPub(sg){var HL=[];(window.routeSegments||[]).forEach(function(q){(q.stops||[]).forEach(function(o){if(o.hidePublic)HL.push(o);});});
+  var SL=[];(window.routeSegments||[]).forEach(function(q){(q.stops||[]).forEach(function(o){if(o.showPublic&&!o.hidePublic)SL.push(o);});});
+  var hcG={};try{t69HideCatsOf(window._t69Pub||{}).forEach(function(c){hcG[String(c).toLowerCase()]=1;});}catch(e){}
+  var hid=function(st){if(st.hidePublic)return true;for(var i=0;i<HL.length;i++){try{if(t69SamePlace(HL[i],st))return true;}catch(e){}}   /* hide wins over the border twin too */
+    var shown=!!st.showPublic;if(!shown)for(var k=0;k<SL.length;k++){try{if(t69SamePlace(SL[k],st)){shown=true;break;}}catch(e){}}
+    return !shown&&t69CatHid(hcG,[st]);};   /* v314: a stop hidden by its category is left out of the public route line as an exact point */
   var r=t69SegRuns(sg).filter(function(x){return x.st.lat!=null&&x.st.lng!=null&&(+x.st.lat||+x.st.lng)&&!hid(x.st);});
   if(r.length<2)return r.map(function(x){return [+x.st.lat,+x.st.lng];});
   try{return (await t69RunsGeom(r)).pts;}catch(e){return r.map(function(x){return [+x.st.lat,+x.st.lng];});}}
@@ -7484,7 +7489,7 @@ window.t69IntegrityRun=function(){var r=run0();
   if(!window._t69LibOk0&&r.issues.some(function(x){return x.code==='LIB_NOT_LOADED';})){}
   return r;};
 })();
-/* v312: a segment whose layout signature no longer matches was reshuffled by an older app version after the links were written */
+/* v314: a segment whose layout signature no longer matches was reshuffled by an older app version after the links were written */
 (function(){var run1=window.t69IntegrityRun;window.t69IntegrityRun=function(){var r=run1();
   try{(window.routeSegments||[]).forEach(function(sg,k){if(sg.layoutSig&&sg.layoutSig!==window.t69LayoutSig(sg))r.issues.push({sev:'info',code:'LAYOUT_STALE',segNo:k+1,segId:sg.id,stop:'',stopCode:'',stopId:'',problem:'Segment '+(k+1)+' was reordered by an older app version after its links were written; the list position was used.',cause:'An old copy of the app was still open.',fix:'Nothing to do: the next save refreshes the links.'});});}catch(e){}
   return r;};})();
