@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v315  (v314 + budget waits for all prices, fuel counts side trips, route line keeps detours, splash version)
+     Version : v317  (v316 + Renumber also resets the segment names in one question, no sideways slider in the route list)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -191,7 +191,7 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .route-stat{display:flex;flex-direction:column;gap:1px}
 .route-stat-val{font-size:13px;font-weight:700;color:var(--accent)}
 .route-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.route-stops-list{flex:1;overflow-y:auto}
+.route-stops-list{flex:1;overflow-y:auto;overflow-x:hidden}
 .route-stop-item{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border);cursor:grab;transition:background .1s}
 .route-stop-item:active{cursor:grabbing}
 .route-stop-item.drag-over{background:rgba(78,205,196,.12);border-top:2px solid var(--accent)}
@@ -441,7 +441,7 @@ body.t69-full #btnFull{background:var(--accent);color:#0D1B2E;font-weight:700}
 .seg-btn.danger:hover{border-color:#E74C3C;color:#E74C3C}
 .seg-stop{display:flex;align-items:center;gap:7px;padding:7px 10px;min-width:0;flex-wrap:wrap;border-bottom:1px solid rgba(42,78,120,.5);cursor:grab;transition:background .1s}
 .seg-stop-date{background:rgba(91,200,245,.12);border:1px solid rgba(91,200,245,.35);color:var(--accent);font-size:12px;line-height:1;cursor:pointer;padding:5px 8px;border-radius:5px;flex:0 0 auto;white-space:nowrap;align-self:center}
-.seg-stop .t69sd{flex:0 0 100%;order:9;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0 26px!important;font-size:10.5px!important;line-height:1.2}
+.seg-stop .t69sd{flex:0 0 calc(100% - 26px);max-width:calc(100% - 26px);box-sizing:border-box;order:9;white-space:normal!important;overflow-wrap:anywhere;margin:2px 0 0 26px!important;font-size:10.5px!important;line-height:1.2}
 .seg-stop-date.has{background:var(--accent);color:#0D1B2E;border-color:var(--accent)}
 .seg-stop-date:hover{filter:brightness(1.15)}
 .t69-stop-sync{padding:3px 4px;border-radius:5px}
@@ -2040,12 +2040,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v315</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v317</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v315</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v317</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2514,7 +2514,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v315</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v317</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -5087,6 +5087,13 @@ function t69IsSideAt(seg,i){return i>0&&t69IsSide(((seg&&seg.stops)||[])[i]);}
 function t69DriveIx(seg){var o=[];((seg&&seg.stops)||[]).forEach(function(st,i){if(!t69IsSideAt(seg,i))o.push(i);});return o;}
 function t69DriveStops(seg){return t69DriveIx(seg).map(function(i){return seg.stops[i];});}
 function t69BaseIx(seg,i){var _s=((seg&&seg.stops)||[])[i];if(_s&&_s.baseStopId&&i>0){for(var j=i-1;j>=0;j--){if(seg.stops[j].id===_s.baseStopId){if(!t69IsSideAt(seg,j))return j;break;}}}for(var j2=i-1;j2>=0;j2--){if(!t69IsSideAt(seg,j2))return j2;}return -1;}
+/* v316: what an outing is, shown at once: round trip / loop / optional - and its km, which are kept when the list is redrawn */
+function t69SideTag(seg,i,st){var id='side-'+seg.id+'-'+i,c=(window._t69SideLab||{})[st.id]||'';
+  if(st.sideKind==='hotel')return ' \u00b7 <span style="color:#F59E0B">\uD83C\uDFE8 hotel</span><span id="'+id+'"></span>';
+  if(st.sideKind==='alt')return ' \u00b7 <span style="color:#A78BFA">\u21B3 alternative (not counted)</span><span id="'+id+'"></span>';
+  var g=0;try{g=st.excursionGroupId?(t69ExcMembers(seg,i)||[]).length:0;}catch(e){}
+  return ' \u00b7 '+(g>1?'<span style="color:#60A5FA" title="Outings of one loop: stay \u2192 first \u2192 second \u2026 \u2192 stay">\u21BA loop</span>':'<span style="color:#F59E0B" title="Out and back to its stay">\u2194 round trip</span>')
+    +(st.excOptional?' <span style="color:#9CA3AF">\u00b7 optional, not in the km</span>':'')+'<span id="'+id+'">'+c+'</span>';}
 function t69HotelOf(seg,bi){var s=(seg&&seg.stops)||[];for(var j=bi+1;j<s.length&&t69IsSideAt(seg,j);j++){if(s[j].sideKind==='hotel')return s[j];}return null;}
 /* side trips start from the hotel when there is one, otherwise from the base; a hotel line starts at the base */
 function t69SideFrom(seg,i){var bi=t69BaseIx(seg,i);if(bi<0)return null;var st=seg.stops[i];if(st.sideKind==='hotel')return seg.stops[bi];
@@ -5107,11 +5114,11 @@ async function t69DrawSides0(gen){
     for(var i=1;i<(seg.stops||[]).length;i++){if(!t69IsSideAt(seg,i))continue;
       var st=seg.stops[i],fr=t69SideFrom(seg,i);if(st.sideKind==='alt'||!fr||st.lat==null||fr.lat==null)continue;jobs.push({seg:seg,i:i,st:st,fr:fr,exc:!!(st.sideKind==='trip'&&st.excursionGroupId&&(t69ExcMembers(seg,i)||[]).length>1)});
       var _cl=t69ExcClose(seg,i);if(_cl&&_cl.lat!=null&&(t69ExcMembers(seg,i)||[]).length>1)jobs.push({seg:seg,i:i,st:_cl,fr:st,member:st,closing:true,exc:true});}}
-  var draw=function(j,ll,m){var seg=j.seg,i=j.i,st=j.st,mb=j.member||st,hot=!j.closing&&st.sideKind==='hotel',col=mb.visitedDate?'#10B981':(hot?'#9CA3AF':'#F59E0B');if(mb.excOptional)col='#9CA3AF';if(hot)B.hotel+=2*m;
+  var draw=function(j,ll,m){var seg=j.seg,i=j.i,st=j.st,mb=j.member||st,hot=!j.closing&&st.sideKind==='hotel',col=mb.visitedDate?'#10B981':(hot?'#9CA3AF':(j.exc?'#60A5FA':'#F59E0B'));if(mb.excOptional)col='#9CA3AF';if(hot)B.hotel+=2*m;
     if(!hot)L.polyline(ll,{pane:'t69sidePane',color:col,weight:15,opacity:.28,lineCap:'round',interactive:false}).addTo(grp);
     L.polyline(ll,{pane:'t69sidePane',color:'#ffffff',weight:hot?4:6,opacity:.75,interactive:false}).addTo(grp);
-    L.polyline(ll,{pane:'t69sidePane',color:col,weight:hot?2:3.5,opacity:1,dashArray:'1 8',lineCap:'round'}).addTo(grp);
-    if(!hot){if(j.exc){if(!mb.excOptional){tot+=m;B.exc+=m;}else B.opt+=m;var lab0=document.getElementById('side-'+seg.id+'-'+i);if(lab0&&m&&!j.closing)lab0.textContent=' · → '+fmtDist(m)+' (loop)';}else{var _dd=t69SideDays(seg,st);if(!st.excOptional){tot+=2*m*_dd;B.trip+=2*m*_dd;}else B.opt+=2*m;var lab=document.getElementById('side-'+seg.id+'-'+i);if(lab&&m)lab.textContent=' · ↔ '+fmtDist(2*m)+(st.excOptional?' optional, not counted':' round trip')+(_dd>1&&!st.excOptional?' × '+_dd+' days':'');}}};
+    L.polyline(ll,{pane:'t69sidePane',color:col,weight:hot?2:3.5,opacity:1,dashArray:(j.exc||hot)?'1 8':'10 7',lineCap:'round'}).addTo(grp);
+    if(!hot){if(j.exc){if(!mb.excOptional){tot+=m;B.exc+=m;}else B.opt+=m;var lab0=document.getElementById('side-'+seg.id+'-'+i);if(m&&!j.closing){var _t0=' · → '+fmtDist(m)+' to the next';(window._t69SideLab=window._t69SideLab||{})[mb.id]=_t0;if(lab0)lab0.textContent=_t0;}}else{var _dd=t69SideDays(seg,st);if(!st.excOptional){tot+=2*m*_dd;B.trip+=2*m*_dd;}else B.opt+=2*m;var lab=document.getElementById('side-'+seg.id+'-'+i);if(m){var _t1=' · '+fmtDist(2*m)+' there and back'+(_dd>1&&!st.excOptional?' × '+_dd+' days':'');(window._t69SideLab=window._t69SideLab||{})[st.id]=_t1;if(lab)lab.textContent=_t1;}}}};
   var k=0,done=0,fetched=0;
   var work=async function(){while(k<jobs.length){if(gen&&gen!==window._t69DrawGen)return;var j=jobs[k++],key=rk(j.fr,j.st),c=cache[key],ll=[[+j.fr.lat,+j.fr.lng],[+j.st.lat,+j.st.lng]],m=0;
       if(c&&c.m){ll=c.l;m=c.m;}
@@ -5584,7 +5591,7 @@ function renderRoutePanel(){
         +'<div class="seg-stop-info" onclick="t69StopSheetById(\''+seg.id+'\',\''+stop.id+'\')" style="cursor:pointer" title="Tap: visited date, posts, cost, day trips">'
           +'<div class="seg-stop-name">'+(_side&&_bi>=0&&stops[_bi]?'<span class="t69sideUp" style="float:right" onclick="event.stopPropagation();t69ToggleKids(\''+seg.id+'|'+stops[_bi].id+'\')" title="Close the side trips of '+t69Esc(stops[_bi].name||'')+'">\u25B4 close</span>':'')+(t69IsFly(seg,i)?(t69IsCruiseSt(stop)?'⛴ ':'✈ '):'')+stop.name+(function(){if(_side)return '';var n=0;stops.forEach(function(x,j){if(j>i&&t69IsSideAt(seg,j)&&t69BaseIx(seg,j)===i)n++;});if(!n)return '';var ck=seg.id+'|'+stop.id,cl=t69KidsColl()[ck];
           return '<span class="t69sideT" onclick="event.stopPropagation();t69ToggleKids(\''+ck+'\')" title="Open / close the side trips of this stop">'+(cl?'\u25B8':'\u25BE')+' '+n+' side trip'+(n>1?'s':'')+'</span>';})()+'</div>'
-          +'<div class="seg-stop-sub">'+(stop.state||'')+(stop.plannedDate?' · '+stop.plannedDate:'')+(visited?' · <span style="color:#10B981">✓ visited '+t69ShortD(stop.visitedDate)+'</span>':'')+(t69Posts(stop).length?' · 🔗'+t69Posts(stop).length:'')+(stop.hidePublic?' · 🙈':(stop.showPublic?' · 👁':''))+t69BookedTag(seg,stop)+t69ContactTag(stop)+(_side?(' · <span style="color:#F59E0B">'+(stop.sideKind==='hotel'?'🏨 hotel':'↳ side trip')+'</span><span id="side-'+seg.id+'-'+i+'"></span>'):'')+'</div>'
+          +'<div class="seg-stop-sub">'+(stop.state||'')+(stop.plannedDate?' · '+stop.plannedDate:'')+(visited?' · <span style="color:#10B981">✓ visited '+t69ShortD(stop.visitedDate)+'</span>':'')+(t69Posts(stop).length?' · 🔗'+t69Posts(stop).length:'')+(stop.hidePublic?' · 🙈':(stop.showPublic?' · 👁':''))+t69BookedTag(seg,stop)+t69ContactTag(stop)+(_side?t69SideTag(seg,i,stop):'')+'</div>'
         +'</div>'
         +'<button class="seg-stop-vis'+(visited?' done':'')+'" title="'+(visited?'Mark unvisited':'Mark visited')+'" '
           +'onclick="toggleVisited(\''+seg.id+'\',\''+stop.id+'\','+si+','+i+')">'+(visited?'✅':'⬜')+'</button>'
@@ -7110,7 +7117,7 @@ window.t69IntegrityRun=function(){
   if(!libOk)out.push({sev:'info',code:'LIB_NOT_LOADED',segNo:'',segId:'',stop:'',stopCode:'',stopId:'',problem:'Location library not loaded, so broken library links were not checked.',cause:'',fix:'Open the route list once, then run the check again.'});
   return {segs:segs.length,stops:segs.reduce(function(n,s){return n+(s.stops||[]).length;},0),issues:out};};
 window.t69IntegrityText=function(r){var by={critical:[],warning:[],info:[]};r.issues.forEach(function(i){by[i.sev].push(i);});
-  var L=['Travellers 1969 - integrity check (read only)','Version v315 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
+  var L=['Travellers 1969 - integrity check (read only)','Version v317 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
   ['critical','warning','info'].forEach(function(sv){if(!by[sv].length)return;L.push('== '+sv.toUpperCase()+' ==');by[sv].forEach(function(i){L.push('['+i.code+'] seg '+(i.segNo||'-')+' ('+(i.segId||'-')+') | '+(i.stop?i.stop+' ('+i.stopCode+', '+i.stopId+')':'-')+'\n   Problem: '+i.problem+(i.cause?'\n   Cause: '+i.cause:'')+(i.fix?'\n   Suggested fix: '+i.fix:''));});L.push('');});return L.join('\n');};
 window.t69IntegrityDlg=function(){
   if(!routeSegments||!routeSegments.length){toast('Open a trip with a route first');return;}
@@ -8487,8 +8494,10 @@ window.t69Renumber=function(){
   var oldN=routeSegments.length,newN=plan.length,lab=routeSegments.filter(function(s){return s.customLabel;}).length;
   var msg='🔄 Renumber the route?\n\nEvery segment gets '+M+' route stops again (the first one is the last stop of the segment before). Side trips stay under their stop.\nDates, prices, extras, posts and visited stay with each stop — only the stop numbers change.\n\nSegments: '+oldN+' → '+newN+'.';
   if(newN<oldN)msg+='\n'+(oldN-newN)+' empty segment'+(oldN-newN>1?'s':'')+' at the end will be removed.';
-  if(lab)msg+='\n\nNote: segment names you typed ('+lab+') stay on the same segment number — check them after.';
+  if(lab)msg+='\n\n'+lab+' segment name'+(lab>1?'s are':' is')+' typed by hand. You get ONE question about them next.';
   if(!confirm(msg))return;
+  /* v317: names that were never typed are automatic and follow the stops by themselves; typed names would stay on the same segment NUMBER and no longer fit, so one question for all of them */
+  var clearNames=false;if(lab)clearNames=confirm('Segment names\n\n'+lab+' segments have a name typed by hand. After Renumber the stops move, so those names would not fit any more.\n\nOK = replace ALL of them by the automatic names (the backup keeps the old ones)\nCancel = keep them all as they are');
   t69Backup('before Renumber');
   /* posts/visited of a shared stop that disappears go to the main stop */
   function absorb(main,tw){try{var ps=t69Posts(main),seen={};ps.forEach(function(p){seen[p.u]=1;});t69Posts(tw).forEach(function(p){if(p&&p.u&&!seen[p.u]){ps.push(p);seen[p.u]=1;}});main.postsJson=ps.length?JSON.stringify(ps):(main.postsJson||'');}catch(e){}
@@ -8506,7 +8515,7 @@ window.t69Renumber=function(){
     arr.forEach(function(e){if(e.twinOf){var b=e.twinOf,t=b.twinsLeft.shift(),st=t?t.st:t69CloneStop(b.st),rec=(t&&t.rec)||b.rec;
         stops.push(st);if(rec){var cp={};Object.keys(rec).forEach(function(x){if(!t&&x==='calendarEventId')return;cp[x]=rec[x];});map2[sk(st)]=cp;}return;}
       stops.push(e.b.st);if(e.b.rec)map2[sk(e.b.st)]=e.b.rec;e.b.side.forEach(function(x){stops.push(x.st);if(x.rec)map2[sk(x.st)]=x.rec;});});
-    sg.stops=stops;sg.order=j+1;D[sg.id]=Object.assign(D[sg.id]||{},map2);touched.push(sg);});
+    sg.stops=stops;sg.order=j+1;if(clearNames)sg.customLabel='';D[sg.id]=Object.assign(D[sg.id]||{},map2);touched.push(sg);});
   var extra=routeSegments.slice(newN);routeSegments=routeSegments.slice(0,newN);
   var _lastSg=routeSegments[routeSegments.length-1];extra.forEach(function(sg){var m=D[sg.id]||{};Object.keys(m).forEach(function(k){if(!D[_lastSg.id][k])D[_lastSg.id][k]=m[k];});});
   touched.forEach(function(sg){saveSegmentToFirestore(sg);if(segPolylines[sg.id]){map.removeLayer(segPolylines[sg.id]);delete segPolylines[sg.id];}
