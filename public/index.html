@@ -2,7 +2,7 @@
 <!-- ============================================================
      TRAVELLERS 1969 — Roadtrip Planner
      File    : Index.html  (always keep this name in GAS)
-     Version : v314  (v311 relations + safe retry of failed saves, border alternatives, old-version guard)
+     Version : v315  (v314 + budget waits for all prices, fuel counts side trips, route line keeps detours, splash version)
      Date    : 2026-06-21
      Changes : + BUGFIX statusColor missing (caused startup crash)
                + Near Me / GPS radius filter
@@ -2040,12 +2040,12 @@ function signIn(){
 </script>
 </head>
 <body>
-<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v314</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
+<div id="loginScreen" style="display:none;position:fixed;inset:0;background:#0D1B2E;z-index:99999;align-items:center;justify-content:center;flex-direction:column"><div style="font-family:Dancing Script,cursive;font-size:60px;color:#fff">Travellers <span style="color:#5BC8F5">1969</span></div><div style="color:#7EAAC8;letter-spacing:.1em">SERGE &amp; ELS</div><div style="color:#4A6A88;font-size:11px;margin-bottom:30px;margin-top:4px;letter-spacing:.15em">v315</div><button onclick="signIn()" style="background:#5BC8F5;color:#0D1B2E;border:none;padding:14px 36px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Sign in with Google</button><p id="loginErr" style="color:#E74C3C;margin-top:12px;font-size:13px"></p></div>
 <body>
 
 <div id="splash">
   <div class="splash-logo">Travellers <span>1969</span></div>
-  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v311</div>
+  <img src="/pin-travellers.png" style="width:84px;height:84px;margin:6px auto 2px;display:block" alt=""><div class="splash-tagline">Serge &amp; Els</div><div style="font-size:10px;color:#4A6A88;letter-spacing:.15em;margin-top:4px">v315</div>
   <div class="splash-bar"><div class="splash-progress" id="splashProg"></div></div>
   <div class="splash-status" id="splashStatus">Connecting to Google Sheets...</div>
 </div>
@@ -2514,7 +2514,7 @@ function signIn(){
       <div class="settings-section-title" style="cursor:pointer" onclick="var b=document.getElementById('t69InfoBody');var a=document.getElementById('t69InfoArrow');var o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'\u25B8':'\u25BE';">ℹ️ App info <span id="t69InfoArrow">▸</span></div><div id="t69InfoBody" style="display:none">
       <div class="settings-toggle-row">
         <div class="settings-toggle-label">Version</div>
-        <div style="font-size:11px;color:var(--accent);font-weight:700">v314</div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700">v315</div>
       </div>
       <div class="settings-toggle-row">
                 <div style="font-size:11px;color:var(--accent);font-family:'Space Mono',monospace" id="settingsStateCount">—</div>
@@ -4303,10 +4303,31 @@ function t69CostSave(cfg){window._t69Cost=cfg;try{updateRouteSummary();}catch(e)
   return fsPatch(window.TRIP_PATH,{costJson:JSON.stringify(cfg)},true);}
 /* all locations of the route's regions, loaded once per route load (so totals don't depend on the state on screen) */
 function t69RouteLocsLoad(){var need={};(routeSegments||[]).forEach(function(sg){(sg.stops||[]).forEach(function(st){var r=st.sourceSheet||st.state;if(r)need[r]=1;});});
-  var list=Object.keys(need);if(!list.length){window._t69RouteLocs=[];return Promise.resolve();}
-  var gen=(window._t69RLGen=(window._t69RLGen||0)+1),out=[],ps=[];
-  for(var i=0;i<list.length;i+=8)ps.push(callFn('fsGetMultiStateData',list.slice(i,i+8)).then(function(pd){((pd&&pd.locations)||[]).forEach(function(l){out.push(l);});}).catch(function(){}));
-  return Promise.all(ps).then(function(){if(gen!==window._t69RLGen)return;window._t69RouteLocs=out;window._t69PdfPool=out.slice();try{updateRouteSummary();}catch(e){}});}
+  var list=Object.keys(need);if(!list.length){window._t69RouteLocs=[];window._t69LibState='ready';window._t69LibFail=0;return Promise.resolve();}
+  var gen=(window._t69RLGen=(window._t69RLGen||0)+1),out=[],ps=[],failed=0;window._t69LibState='loading';window._t69LibFail=0;
+  /* v315: a part that fails is tried once more; if it still fails the budget says so instead of silently showing too little */
+  var part=function(p,again){return callFn('fsGetMultiStateData',p).then(function(pd){((pd&&pd.locations)||[]).forEach(function(l){out.push(l);});}).catch(function(){if(again)return part(p,false);failed+=p.length;});};
+  for(var i=0;i<list.length;i+=8)ps.push(part(list.slice(i,i+8),true));
+  return Promise.all(ps).then(function(){if(gen!==window._t69RLGen)return;window._t69RouteLocs=out;window._t69PdfPool=out.slice();window._t69LibFail=failed;window._t69LibState=failed?'partial':'ready';try{updateRouteSummary();}catch(e){}});}
+/* v315: the budget is shown as a figure only when everything it needs has arrived (prices of the places, and for fuel the driving distances) */
+window._t69LibState='idle';window._t69SideDone=false;window._t69SideFail=0;
+function t69CostStatus(){var loading=[],problems=[];if(!(routeSegments||[]).length)return {ready:true,loading:loading,problems:problems};
+  var ls=window._t69LibState;if(ls==='partial')problems.push((window._t69LibFail||'Some')+' region'+((window._t69LibFail||2)===1?'':'s')+' with prices could not be loaded \u2014 the totals may be too low <button class="t69t-btn" style="margin-left:6px" onclick="t69RouteLocsLoad()">Try again</button>');
+  else if(ls!=='ready')loading.push('prices of the places on the route');
+  try{var cfg=t69CostCfg();if(cfg.fuelOn){var drawing=!!window._t69DrawBusy&&window._t69DrawBusy===window._t69DrawGen;
+    if(drawing)loading.push('the driving distance');else if((window._t69DriveM||0)&&!window._t69SideDone)loading.push('the side-trip distances');
+    else if(window._t69SideFail>0)problems.push(window._t69SideFail+' side trip'+(window._t69SideFail===1?'':'s')+' could not be measured \u2014 fuel may be too low');}}catch(e){}
+  /* safety: never stay on "calculating" for ever — after 5 minutes show what we have and say what is missing */
+  if(loading.length){if(!window._t69CalcSince){window._t69CalcSince=Date.now();setTimeout(function(){try{updateRouteSummary();}catch(e){}},305000);}
+    else if(Date.now()-window._t69CalcSince>300000){problems.push('still waiting for '+loading.join(' and ')+' after 5 minutes — the totals may be incomplete');loading=[];}}
+  else window._t69CalcSince=0;
+  return {ready:!loading.length,loading:loading,problems:problems};}
+function t69CostBanner(){var s;try{s=t69CostStatus();}catch(e){return '';}if(s.ready&&!s.problems.length)return '';
+  return '<div style="background:#3a2a0a;border:1px solid #F59E0B;color:#FCD34D;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:12px">'
+    +(s.ready?'':'\u23F3 <b>Still calculating</b> \u2014 waiting for '+s.loading.join(' and ')+'. The amounts below are not final yet; this page updates by itself.')
+    +(s.problems.length?(s.ready?'':'<br>')+'\u26A0 '+s.problems.join('<br>\u26A0 '):'')+'</div>';}
+function t69FuelDetail(fi){if(!fi||!fi.on)return '';if(fi.noKm)return 'press \uD83D\uDD04 Renumber first (needs the driving km)';
+  if(fi.pending)return 'measuring the side trips\u2026';return Math.round(fi.mainKm)+' km route + '+Math.round(fi.sideKm)+' km side trips = '+Math.round(fi.km)+' km driving';}
 function t69StopLoc(st){if(!st)return null;var rid=String(st.sourceRow||''),reg=st.sourceSheet||st.state||'';
   var pools=[window.allLocations||[],window._t69RouteLocs||[],(typeof crossStatePins!=='undefined'&&crossStatePins)||[]];
   for(var p=0;p<pools.length;p++){var f=pools[p].find(function(l){return l&&rid&&String(l.rowIndex)===rid&&(!reg||!l.state||l.state===reg);});if(f)return f;}
@@ -4437,8 +4458,9 @@ function t69TripSpan(){var mn=null,mx=null,first=true;try{(routeSegments||[]).fo
   return {a:mn,b:mx};}
 function t69TripDays(){var R=t69TripSpan();return (R.a&&R.b)?Math.round((R.b-R.a)/86400000)+1:0;}
 function t69FuelCost(){var cfg=t69CostCfg();if(!cfg.fuelOn)return {cost:0,on:false};var m=window._t69DriveM||0;if(!m)return {cost:0,on:true,noKm:true};
-  var km=m/1000,use=parseFloat(cfg.fuelUse)||0,pr=parseFloat(cfg.fuelPrice)||0;if(!use)return {cost:0,on:true};
-  var c=cfg.fuelUnit==='l100'?(km*use/100*pr):(km*0.621371/use*pr);return {cost:c,on:true,km:km};}
+  /* v315: fuel = every counted truck kilometre: the main route + the side trips and excursions that are counted (same figure as the distance at the top; flights, cruises, optional outings and hotel detours are not driven) */
+  var sm=window._t69SideM||0,km=(m+sm)/1000,use=parseFloat(cfg.fuelUse)||0,pr=parseFloat(cfg.fuelPrice)||0;if(!use)return {cost:0,on:true,mainKm:m/1000,sideKm:sm/1000,km:km};
+  var c=cfg.fuelUnit==='l100'?(km*use/100*pr):(km*0.621371/use*pr);return {cost:c,on:true,km:km,mainKm:m/1000,sideKm:sm/1000,pending:!window._t69SideDone};}
 /* the whole trip */
 function t69TripCost(){var cfg=t69CostCfg(),seen={},t={activity:0,lodging:0,actStops:0,lodStops:0,zero:[],actualStops:0,plannedStops:0,segs:{}};
   t.extras=0;(routeSegments||[]).forEach(function(sg){var s=0;(sg.stops||[]).forEach(function(st){var c=t69StopCost(sg,st,seen);var xc=t69ExtrasSum(st);t.extras+=xc;s+=xc;
@@ -4448,7 +4470,7 @@ function t69TripCost(){var cfg=t69CostCfg(),seen={},t={activity:0,lodging:0,actS
   t.nights=Math.max(0,t.days-1);t.covNights=Object.keys(t69NightCover()).length;t.openNights=Math.max(0,t.nights-t.covNights);
   t.estLodging=t.openNights*(parseFloat(cfg.avgNight)||0);
   var f=t69FuelCost();t.fuel=f.cost;t.fuelInfo=f;
-  t.planned=t.plannedStops+t.extras+t.passes+t.food+t.fuel+t.estLodging;t.actual=t.actualStops+t.extras+t.passes+t.food+t.fuel+t.estLodging;t.cfg=cfg;return t;}
+  t.planned=t.plannedStops+t.extras+t.passes+t.food+t.fuel+t.estLodging;t.actual=t.actualStops+t.extras+t.passes+t.food+t.fuel+t.estLodging;t.cfg=cfg;t.status=t69CostStatus();return t;}
 function t69SegBudget(seg){try{var t=window._t69TCache||t69TripCost();return t.segs[seg.id]||0;}catch(e){return 0;}}
 /* ── the costs window ── */
 window.t69CostDlg=function(opts){opts=opts||{};var tab=opts.tab||'sum',flt=opts.filter||'zero',cfg=JSON.parse(JSON.stringify(t69CostCfg()));
@@ -4456,23 +4478,24 @@ window.t69CostDlg=function(opts){opts=opts||{};var tab=opts.tab||'sum',flt=opts.
   function M(v){return t69Money(v||0);}
   function tabs(t){var z=t.zero.length;return '<div style="display:flex;gap:6px;margin:0 0 10px"><button class="t69t-btn" data-tab="sum"'+(tab==='sum'?' style="background:var(--accent);color:#0D1B2E;font-weight:700"':'')+'>Summary &amp; settings</button>'
     +'<button class="t69t-btn" data-tab="stops"'+(tab==='stops'?' style="background:var(--accent);color:#0D1B2E;font-weight:700"':'')+'>\uD83D\uDCCB Stops table'+(z?' <span style="color:#F59E0B">\u26A0'+z+'</span>':'')+'</button></div>';}
+  window._t69CostRedraw=function(){if(!document.body.contains(box))return;var a=document.activeElement;if(a&&box.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;try{if(tab==='stops')drawStops();else draw();}catch(e){}};
   function bindTabs(){box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.getAttribute('data-tab');draw();};});}
-  function draw(){window._t69Cost=cfg;if(tab==='stops'){drawStops();return;}box.style.width='560px';var t=t69TripCost();
+  function draw(){window._t69Cost=cfg;if(tab==='stops'){drawStops();return;}box.style.width='560px';var t=t69TripCost(),rdy=t.status.ready,Mg=function(v){return rdy?M(v):'\u2026';};
     var row=function(a,b,c){return '<tr><td style="padding:4px 0">'+a+'</td><td style="padding:4px 8px;color:var(--muted);font-size:11px">'+(c||'')+'</td><td style="padding:4px 0;text-align:right;font-weight:600">'+b+'</td></tr>';};
     var h='<div style="font-weight:700;font-size:15px">💰 Trip costs</div><div style="color:var(--muted);font-size:11px;margin:2px 0 10px">'+t69Esc(t69TripName())+' \u00b7 planned amounts are estimates, not live prices</div>'+tabs(t)
      +'<table style="width:100%;border-collapse:collapse;font-size:13px">'
-     +row('🎯 Activities',M(t.activity),'budget/pp × '+cfg.people+' people')
-     +row('\uD83C\uDFE8 Hotels / stays',M(t.lodging),'price per night \u00d7 nights')
+     +row('🎯 Activities',Mg(t.activity),'budget/pp × '+cfg.people+' people')
+     +row('\uD83C\uDFE8 Hotels / stays',Mg(t.lodging),'price per night \u00d7 nights')
      +row('\uD83D\uDECF Nights without a stay yet',M(t.estLodging),t.nights?(t.openNights+' of '+t.nights+' nights \u00d7 $'+(cfg.avgNight||0)+' average'):'needs stop dates')
      +row('\uD83C\uDF9F Extras',M(t.extras),'lessons, tickets, rentals\u2026 on the stops')
      +row('🎟 Passes',M(t.passes),cfg.passes.length+' pass'+(cfg.passes.length===1?'':'es'))
      +row('\uD83C\uDF54 Food',M(t.food),t.days?('$'+(cfg.foodPerDay||0)+'/pp/day \u00d7 '+cfg.people+' \u00d7 '+(t.days-t.cruiseDays)+' days (first to last date'+(t.cruiseDays?', minus '+t.cruiseDays+' cruise / all-inclusive days':'')+')'):'needs stop dates')
-     +row('⛽ Fuel',t.fuelInfo.on?(t.fuelInfo.noKm?'—':M(t.fuel)):'off',t.fuelInfo.on?(t.fuelInfo.noKm?'press 🔄 Renumber first (needs the driving km)':Math.round(t.fuelInfo.km)+' km driving'):'')
+     +row('⛽ Fuel',t.fuelInfo.on?(t.fuelInfo.noKm?'—':(t.fuelInfo.pending?'\u2026':M(t.fuel))):'off',t69FuelDetail(t.fuelInfo))
      +'<tr><td colspan="3" style="border-top:1px solid var(--border)"></td></tr>'
-     +row('<b>Total planned</b>','<span style="font-size:15px">'+M(t.planned)+'</span>','')
-     +(Math.round(t.actual)!==Math.round(t.planned)?row('<b>Budget</b> (paid where known, else planned)','<span style="font-size:15px">'+M(t.actual)+'</span>','what the Budget at the top shows'):'')
+     +row('<b>Total planned</b>','<span style="font-size:15px">'+Mg(t.planned)+'</span>','')
+     +(Math.round(t.actual)!==Math.round(t.planned)?row('<b>Budget</b> (paid where known, else planned)','<span style="font-size:15px">'+Mg(t.actual)+'</span>','what the Budget at the top shows'):'')
      +'</table>';
-    if(t.zero.length){h+='<button class="t69t-btn" id="cZ" style="margin-top:10px;color:#F59E0B">\u26A0 '+t.zero.length+' stop'+(t.zero.length===1?'':'s')+' at $0 \u2014 free, or no price yet? Check them in the stops table \u2192</button>';}
+    if(rdy&&t.zero.length){h+='<button class="t69t-btn" id="cZ" style="margin-top:10px;color:#F59E0B">\u26A0 '+t.zero.length+' stop'+(t.zero.length===1?'':'s')+' at $0 \u2014 free, or no price yet? Check them in the stops table \u2192</button>';}
     h+='<div style="font-weight:700;margin:16px 0 6px">⚙️ Settings for this trip</div>'
      +'<div style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center">'
      +'<span>👥 Number of people</span><input id="cP" type="number" min="1" max="20" value="'+cfg.people+'" style="width:80px;'+inp+'">'
@@ -4486,7 +4509,7 @@ window.t69CostDlg=function(opts){opts=opts||{};var tab=opts.tab||'sum',flt=opts.
      +'<button class="t69t-btn" id="cPa" style="margin-top:6px">＋ Add a pass</button>'
      +'<div style="color:var(--muted);font-size:11px;margin-top:8px">Tip: in a stop’s window (tap the stop) you can set our own cost, what we actually paid, or “covered by pass”.</div>'
      +'<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px"><span id="cSt" style="color:var(--muted);font-size:11px;flex:1">'+(dirty?'Saving\u2026':'\u2713 Changes are saved automatically')+'</span></div>';
-    box.innerHTML=h;t69AddX(box,close);bindTabs();
+    box.innerHTML=t69CostBanner()+h;t69AddX(box,close);bindTabs();
     (function(){var z=box.querySelector('#cZ');if(z)z.onclick=function(){tab='stops';flt='zero';draw();};})();
     box.querySelectorAll('input[type=number]').forEach(function(el){el.addEventListener('focus',function(){try{el.select();}catch(e){}});});
     var ps=box.querySelector('#cPs');
@@ -4538,7 +4561,7 @@ window.t69CostDlg=function(opts){opts=opts||{};var tab=opts.tab||'sum',flt=opts.
     h+='</table></div><div style="color:var(--muted);font-size:11px;margin-top:6px"><b>Location price</b> changes the location itself (also for other trips): $ per person, or per night for hotels. <b>Our cost</b> overrides it for this trip only: the total for all of us, and for a hotel the total for the whole stay.</div>'
       +'<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px"><span id="cSt" style="color:var(--muted);font-size:11px;flex:1">\u2713 Changes are saved automatically</span></div>';
     var sc=(box.querySelector('#cTW')||{}).scrollTop||opts._scroll||0;opts._scroll=0;
-    box.innerHTML=h;t69AddX(box,close);bindTabs();
+    box.innerHTML=t69CostBanner()+h;t69AddX(box,close);bindTabs();
     var tw=box.querySelector('#cTW');if(tw)tw.scrollTop=sc;
     box.querySelectorAll('[data-f]').forEach(function(b){if(b.tagName==='BUTTON')b.onclick=function(){flt=b.getAttribute('data-f');draw();};});
     box.querySelectorAll('input[type=number]').forEach(function(el){el.addEventListener('focus',function(){try{el.select();}catch(e){}});});
@@ -4875,15 +4898,16 @@ function updateRouteSummary(){
   document.getElementById('routeStopCount').textContent=totalStops;
   document.getElementById('routeSegCount').textContent=routeSegments.length;
   try{var _dEl=document.getElementById('routeTripDays'),_td=t69TripDays();if(_dEl)_dEl.textContent=_td>0?_td:'\u2014';}catch(e){}
-  var bEl=document.getElementById('routeBudget');if(bEl){bEl.textContent=totalBudget?t69Money(totalBudget):'\u2014';var _bp=bEl.parentNode;if(_bp&&!_bp._t69c){_bp._t69c=1;_bp.style.cursor='pointer';_bp.title='Trip costs \u2014 tap for the breakdown and settings';_bp.onclick=function(){t69CostDlg();};}
-    var _bl=_bp&&_bp.querySelector('.route-stat-lbl');if(_bl)_bl.innerHTML='Budget'+(_tc&&_tc.zero.length?' <span style="color:#F59E0B" title="'+_tc.zero.length+' stops at $0">\u26A0'+_tc.zero.length+'</span>':'');}
+  var _calc=!!(_tc&&_tc.status&&!_tc.status.ready);try{var _rd=!_calc;if(window._t69LastReady!==_rd){window._t69LastReady=_rd;if(_rd&&window._t69CostRedraw)setTimeout(function(){try{window._t69CostRedraw();}catch(e){}},0);}}catch(e){}
+  var bEl=document.getElementById('routeBudget');if(bEl){bEl.textContent=_calc?'\u2026':(totalBudget?t69Money(totalBudget):'\u2014');var _bp=bEl.parentNode;if(_bp&&!_bp._t69c){_bp._t69c=1;_bp.style.cursor='pointer';_bp.title='Trip costs \u2014 tap for the breakdown and settings';_bp.onclick=function(){t69CostDlg();};}
+    var _bl=_bp&&_bp.querySelector('.route-stat-lbl');if(_bl)_bl.innerHTML='Budget'+(_calc?' <span style="color:#F59E0B" title="Still loading: '+t69Esc(_tc.status.loading.join(', '))+'">calculating\u2026</span>':'')+(!_calc&&_tc&&_tc.zero.length?' <span style="color:#F59E0B" title="'+_tc.zero.length+' stops at $0">\u26A0'+_tc.zero.length+'</span>':'');}
   (routeSegments||[]).forEach(function(seg){
     var el=document.getElementById('seg-total-'+seg.id);if(!el)return;
     var ex=el.querySelector('.t69sb');if(ex)ex.remove();
     var sb=t69SegBudget(seg),ns=(seg.stops||[]).length;
     var d=document.createElement('div');d.className='t69sb';
     d.style.cssText='font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0';
-    d.textContent=ns+(ns===1?' stop':' stops')+(sb?(' \u00b7 '+t69Money(sb)):'');
+    d.textContent=ns+(ns===1?' stop':' stops')+(sb&&!_calc?(' \u00b7 '+t69Money(sb)):'');
     el.appendChild(d);if(ns)el.style.display='block';
   });
   window._t69TCache=null;
@@ -5069,7 +5093,10 @@ function t69SideFrom(seg,i){var bi=t69BaseIx(seg,i);if(bi<0)return null;var st=s
   if(st.sideKind==='trip'&&st.excursionGroupId&&window.t69ExcMembers){var m=t69ExcMembers(seg,i),k=m?m.indexOf(i):-1;if(k>0)return seg.stops[m[k-1]];}
   return t69HotelOf(seg,bi)||seg.stops[bi];}
 window._t69SideM=0;
-window.t69DrawSides=async function(gen){
+window.t69DrawSides=async function(gen){var my=(window._t69SideRun=(window._t69SideRun||0)+1);window._t69SideDone=false;window._t69SideFail=0;
+  try{await t69DrawSides0(gen);}finally{if(my===window._t69SideRun&&(!gen||gen===window._t69DrawGen)){window._t69SideDone=true;try{updateRouteSummary();}catch(e){}}}};
+async function t69DrawSides0(gen){
+  var B=window._t69SideB={exc:0,trip:0,opt:0,hotel:0};
   try{if(window._t69SideGrp)map.removeLayer(window._t69SideGrp);}catch(e){}
   if(!map.getPane('t69sidePane')){var _sp=map.createPane('t69sidePane');_sp.style.zIndex=390;}
   var grp=L.layerGroup().addTo(map);window._t69SideGrp=grp;var tot=0,jobs=[];
@@ -5080,21 +5107,21 @@ window.t69DrawSides=async function(gen){
     for(var i=1;i<(seg.stops||[]).length;i++){if(!t69IsSideAt(seg,i))continue;
       var st=seg.stops[i],fr=t69SideFrom(seg,i);if(st.sideKind==='alt'||!fr||st.lat==null||fr.lat==null)continue;jobs.push({seg:seg,i:i,st:st,fr:fr,exc:!!(st.sideKind==='trip'&&st.excursionGroupId&&(t69ExcMembers(seg,i)||[]).length>1)});
       var _cl=t69ExcClose(seg,i);if(_cl&&_cl.lat!=null&&(t69ExcMembers(seg,i)||[]).length>1)jobs.push({seg:seg,i:i,st:_cl,fr:st,member:st,closing:true,exc:true});}}
-  var draw=function(j,ll,m){var seg=j.seg,i=j.i,st=j.st,mb=j.member||st,hot=!j.closing&&st.sideKind==='hotel',col=mb.visitedDate?'#10B981':(hot?'#9CA3AF':'#F59E0B');if(mb.excOptional)col='#9CA3AF';
+  var draw=function(j,ll,m){var seg=j.seg,i=j.i,st=j.st,mb=j.member||st,hot=!j.closing&&st.sideKind==='hotel',col=mb.visitedDate?'#10B981':(hot?'#9CA3AF':'#F59E0B');if(mb.excOptional)col='#9CA3AF';if(hot)B.hotel+=2*m;
     if(!hot)L.polyline(ll,{pane:'t69sidePane',color:col,weight:15,opacity:.28,lineCap:'round',interactive:false}).addTo(grp);
     L.polyline(ll,{pane:'t69sidePane',color:'#ffffff',weight:hot?4:6,opacity:.75,interactive:false}).addTo(grp);
     L.polyline(ll,{pane:'t69sidePane',color:col,weight:hot?2:3.5,opacity:1,dashArray:'1 8',lineCap:'round'}).addTo(grp);
-    if(!hot){if(j.exc){if(!mb.excOptional)tot+=m;var lab0=document.getElementById('side-'+seg.id+'-'+i);if(lab0&&m&&!j.closing)lab0.textContent=' · → '+fmtDist(m)+' (loop)';}else{var _dd=t69SideDays(seg,st);if(!st.excOptional)tot+=2*m*_dd;var lab=document.getElementById('side-'+seg.id+'-'+i);if(lab&&m)lab.textContent=' · ↔ '+fmtDist(2*m)+(st.excOptional?' optional, not counted':' round trip')+(_dd>1&&!st.excOptional?' × '+_dd+' days':'');}}};
+    if(!hot){if(j.exc){if(!mb.excOptional){tot+=m;B.exc+=m;}else B.opt+=m;var lab0=document.getElementById('side-'+seg.id+'-'+i);if(lab0&&m&&!j.closing)lab0.textContent=' · → '+fmtDist(m)+' (loop)';}else{var _dd=t69SideDays(seg,st);if(!st.excOptional){tot+=2*m*_dd;B.trip+=2*m*_dd;}else B.opt+=2*m;var lab=document.getElementById('side-'+seg.id+'-'+i);if(lab&&m)lab.textContent=' · ↔ '+fmtDist(2*m)+(st.excOptional?' optional, not counted':' round trip')+(_dd>1&&!st.excOptional?' × '+_dd+' days':'');}}};
   var k=0,done=0,fetched=0;
   var work=async function(){while(k<jobs.length){if(gen&&gen!==window._t69DrawGen)return;var j=jobs[k++],key=rk(j.fr,j.st),c=cache[key],ll=[[+j.fr.lat,+j.fr.lng],[+j.st.lat,+j.st.lng]],m=0;
       if(c&&c.m){ll=c.l;m=c.m;}
       else{try{var r=await fetch('https://router.project-osrm.org/route/v1/driving/'+j.fr.lng+','+j.fr.lat+';'+j.st.lng+','+j.st.lat+'?overview=full&geometries=geojson');
-        var d=await r.json();if(d&&d.code==='Ok'){var pts=d.routes[0].geometry.coordinates,step=Math.max(1,Math.ceil(pts.length/80));ll=pts.filter(function(_,x){return x%step===0||x===pts.length-1;}).map(function(c2){return [+c2[1].toFixed(4),+c2[0].toFixed(4)];});m=d.routes[0].distance;if(m){cache[key]={m:Math.round(m),l:ll};dirty=true;}}}catch(e){}fetched++;}
+        var d=await r.json();if(d&&d.code==='Ok'){var pts=d.routes[0].geometry.coordinates,step=Math.max(1,Math.ceil(pts.length/80));ll=pts.filter(function(_,x){return x%step===0||x===pts.length-1;}).map(function(c2){return [+c2[1].toFixed(4),+c2[0].toFixed(4)];});m=d.routes[0].distance;if(m){cache[key]={m:Math.round(m),l:ll};dirty=true;}}}catch(e){}fetched++;if(!m&&t69Km(+j.fr.lat,+j.fr.lng,+j.st.lat,+j.st.lng)>0.2)window._t69SideFail=(window._t69SideFail||0)+1;}
       if(gen&&gen!==window._t69DrawGen)return;draw(j,ll,m);done++;if(fetched&&done%25===0){window._t69SideM=tot;try{t69KmLine();}catch(e){}}}};
   await Promise.all([work(),work(),work(),work(),work(),work()]);
   if(gen&&gen!==window._t69DrawGen)return;
   if(dirty){try{localStorage.setItem(CK,JSON.stringify(cache));}catch(e){try{localStorage.removeItem(CK);}catch(e2){}}}
-  window._t69SideM=tot;t69KmLine();};
+  window._t69SideM=tot;t69KmLine();}
 window.t69KmLine=function(){var el=document.getElementById('t69KmLine');if(!el)return;var dm=window._t69DriveM||0,sm=window._t69SideM||0,fm=window._t69FlyM||0,ds=window._t69DriveS||0;
   var dEl=document.getElementById('routeTotalDist'),tEl=document.getElementById('routeTotalTime');
   var open=!!window._t69KmOpen,mk=function(){return dm?(open?' \u25B4':' \u25BE'):'';};
@@ -5111,7 +5138,10 @@ window.t69KmLine=function(){var el=document.getElementById('t69KmLine');if(!el)r
   el.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:11px">'
     +row('Route',fmtDist(dm),fmtTime(ds),pct(ds))
     +(sm?row('Side trips (there and back)',fmtDist(sm),fmtTime(ss),'time estimated'):'')
-    +(fm?row('Flights (not counted)',fmtDist(fm),'',''):'')+'</table>';
+    +(sm&&window._t69SideB?(window._t69SideB.exc?row('&nbsp;&nbsp;\u21B3 excursion loops',fmtDist(window._t69SideB.exc),'',''):'')+(window._t69SideB.trip?row('&nbsp;&nbsp;\u21B3 outings (there and back \u00d7 days)',fmtDist(window._t69SideB.trip),'',''):''):'')
+    +row('<b>Driven = used for fuel</b>',fmtDist(dm+sm),fmtTime(ds+ss),'')
+    +(fm?row('Flights (not counted)',fmtDist(fm),'',''):'')+(window._t69CruiseM?row('Cruise (not counted)',fmtDist(window._t69CruiseM),'',''):'')
+    +(window._t69SideB&&window._t69SideB.opt?row('Optional outings (not counted)',fmtDist(window._t69SideB.opt),'',''):'')+(window._t69SideB&&window._t69SideB.hotel?row('Hotel detours (not counted)',fmtDist(window._t69SideB.hotel),'',''):'')+'</table>';
   el.style.cursor='';el.onclick=null;el.style.display='block';};
 /* ===== v226: flight legs — stop.arriveBy='fly' on a route stop = the leg from the previous route stop is a flight (no road routing, not in driving km) ===== */
 /* the route stop a leg into stop i starts from: the route stop above it, or for a segment's first stop the previous segment's last
@@ -5594,7 +5624,7 @@ function t69ApplyLegs(){var L=window._t69Leg||{},T=window._t69SegTot||{};
   Object.keys(L).forEach(function(k){var el=document.getElementById('leg-'+k);if(el){var inf=el.querySelector('.seg-leg-info');if(inf)inf.textContent=L[k];}});
   Object.keys(T).forEach(function(k){var el=document.getElementById('seg-total-'+k);if(el&&T[k].txt){el.textContent=T[k].txt;el.style.display='block';}});}
 /* v232: remove the drawn lines of the previous trip (no question asked) — used when switching trips */
-function t69ClearDrawn(){window._t69DrawGen=(window._t69DrawGen||0)+1;window._t69Drawn=false;window._t69DrawnTrip=null;window._t69Leg={};window._t69SegTot={};
+function t69ClearDrawn(){window._t69DrawGen=(window._t69DrawGen||0)+1;window._t69DrawBusy=0;window._t69Drawn=false;window._t69DrawnTrip=null;window._t69Leg={};window._t69SegTot={};
   try{Object.keys(segPolylines).forEach(function(k){map.removeLayer(segPolylines[k]);});segPolylines={};}catch(e){}
   try{Object.keys(routeMarkers).forEach(function(k){routeMarkers[k].forEach(function(m){map.removeLayer(m);});});routeMarkers={};}catch(e){}
   try{if(window._t69DoneLayer){map.removeLayer(window._t69DoneLayer);window._t69DoneLayer=null;}}catch(e){}
@@ -6226,8 +6256,29 @@ function t69SegGeom(sg){var r=t69SegRuns(sg).filter(function(x){return x.st.lat!
   if(r.length<2)return Promise.resolve(r.map(function(x){return [+x.st.lat,+x.st.lng];}));
   return t69RunsGeom(r).then(function(R){return R.pts;}).catch(function(){return r.map(function(x){return [+x.st.lat,+x.st.lng];});});}
 function t69Thin(pts,max){var r=function(p){return [Math.round(p[0]*1e4)/1e4,Math.round(p[1]*1e4)/1e4];};
-  if(pts.length<=max)return pts.map(r);var step=pts.length/max,out=[];
-  for(var k=0;k<max;k++)out.push(r(pts[Math.floor(k*step)]));out.push(r(pts[pts.length-1]));return out;}
+  var n=pts.length;if(n<=max)return pts.map(r);if(max<3)max=3;
+  /* v315: keep the points that matter most for the SHAPE of the road (Douglas-Peucker ranking) instead of every Nth point, and always keep
+     the road point nearest to every stop the line is routed through (window._t69ThinKeep): an even sample dropped short detours such as the road
+     into Devils Tower, so the line skipped stops that were shown on the map */
+  var anchors=[0,n-1],K=window._t69ThinKeep;
+  if(K&&K.length&&K.length*2<max){var cell={},ck=function(a,o){return Math.floor(a*20)+','+Math.floor(o*20);},i;
+    for(i=0;i<n;i++){var c=ck(pts[i][0],pts[i][1]);(cell[c]||(cell[c]=[])).push(i);}
+    K.forEach(function(s){var la=+s[0],lo=+s[1],cl=Math.cos(la*Math.PI/180),bi=-1,bd=0.05,fa=Math.floor(la*20),fo=Math.floor(lo*20);   /* 0.05 deg ~ 5 km */
+      for(var da=-1;da<=1;da++)for(var db=-1;db<=1;db++){var arr=cell[(fa+da)+','+(fo+db)];if(!arr)continue;
+        for(var q=0;q<arr.length;q++){var p=pts[arr[q]],dd=Math.hypot(p[0]-la,(p[1]-lo)*cl);if(dd<bd){bd=dd;bi=arr[q];}}}
+      if(bi>0&&bi<n-1)anchors.push(bi);});
+    anchors=anchors.sort(function(a,b){return a-b;}).filter(function(v,ix,A){return ix===0||v!==A[ix-1];});}
+  var imp=new Float64Array(n),stack=[],cl0=Math.cos(pts[Math.floor(n/2)][0]*Math.PI/180);
+  anchors.forEach(function(a){imp[a]=Infinity;});for(var z=1;z<anchors.length;z++)stack.push([anchors[z-1],anchors[z]]);
+  while(stack.length){var sg=stack.pop(),lo2=sg[0],hi=sg[1];if(hi-lo2<2)continue;
+    var ax=pts[lo2][1]*cl0,ay=pts[lo2][0],bx=pts[hi][1]*cl0,by=pts[hi][0],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,best=-1,bd2=-1;
+    for(var j=lo2+1;j<hi;j++){var px=pts[j][1]*cl0-ax,py=pts[j][0]-ay,d;
+      if(L2<1e-18)d=px*px+py*py;else{var t=(px*dx+py*dy)/L2;t=t<0?0:t>1?1:t;var qx=px-t*dx,qy=py-t*dy;d=qx*qx+qy*qy;}
+      if(d>bd2){bd2=d;best=j;}}
+    if(best<0)continue;imp[best]=bd2;stack.push([lo2,best]);stack.push([best,hi]);}
+  var srt=Float64Array.from(imp).sort(),th=srt[n-max],out=[],cnt=0;
+  for(var k=0;k<n;k++){if(imp[k]>th||(imp[k]===th&&cnt<max)){out.push(r(pts[k]));cnt++;}}
+  return out;}
 function t69HideCatsOf(P){if(P&&Array.isArray(P.hideCats))return P.hideCats;
   return (t69Cats()||[]).filter(function(c){return /hotel|motel|camp|lodg|hostel|\brv\b|airbnb|accommodation|overnight|sleep|naturist|nudist/i.test(c);});}
 /* side trip road geometry for the public map (cached, from the base) */
@@ -6270,7 +6321,7 @@ window.t69Publish=async function(silent,preview){
   if(window._t69PubBusy){window._t69PubAgain=true;return false;}window._t69PubBusy=true;
   var tripAtStart=window.TRIP_ID;
   try{
-    var segPts=[];for(var s=0;s<routeSegments.length;s++){if(preview)t69PubProg('Route segment '+(s+1)+'/'+routeSegments.length+'…');segPts.push(await t69SegGeomPub(routeSegments[s]));}
+    window._t69ThinKeep=[];var segPts=[];for(var s=0;s<routeSegments.length;s++){if(preview)t69PubProg('Route segment '+(s+1)+'/'+routeSegments.length+'…');segPts.push(await t69SegGeomPub(routeSegments[s]));}
     if(window.TRIP_ID!==tripAtStart)return false;
     var hc={};t69HideCatsOf(P).forEach(function(c){hc[String(c).toLowerCase()]=1;});
     var flat=t69FlatStops();flat.forEach(function(f){f.pub=!f.hide&&(f.show||!t69CatHid(hc,f.tw));});
@@ -6348,7 +6399,7 @@ window.t69Publish=async function(silent,preview){
     if(!silent)toast('📢 Public map updated');
     return true;
   }catch(e){if(!silent)toast('❌ Public map: '+(e.message||e));return false;}
-  finally{window._t69PubBusy=false;if(window._t69PubAgain){window._t69PubAgain=false;t69PubSoon();}}};
+  finally{window._t69ThinKeep=null;window._t69PubBusy=false;if(window._t69PubAgain){window._t69PubAgain=false;t69PubSoon();}}};
 /* 1200x630 preview for WhatsApp / Facebook / Messenger: route line, trip name, stats, our round logo */
 window.t69OgImage=function(t){return new Promise(function(res){
   var W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
@@ -6747,13 +6798,14 @@ function t69CostLines(){var cfg=t69CostCfg(),seen={},out=[],und=[];
 window.t69CostOvDlg=function(){if(!document.getElementById('t69OvCss')){var cs=document.createElement('style');cs.id='t69OvCss';cs.textContent=T69_OV_CSS;document.head.appendChild(cs);}var D=t69CapBox(980),box=D.box;box.style.width='980px';box.style.maxWidth='98vw';box.style.maxHeight='92vh';
   var view=(function(){try{return localStorage.getItem('t69_cov')||'time';}catch(e){return 'time';}})(),per=(function(){try{return localStorage.getItem('t69_covp')||'month';}catch(e){return 'month';}})(),open={};
   t69AddX(box,function(){D.ov.remove();});D.ov.addEventListener('click',function(e){if(e.target===D.ov)D.ov.remove();});
+  window._t69CostRedraw=function(){if(!document.body.contains(box))return;try{draw();}catch(e){}};
   function draw(){var t=t69TripCost(),CL=t69CostLines(),M=function(v){return v?t69Money(v):'–';};
     var h='<div style="font-weight:700;font-size:15px">💰 Costs overview</div><div style="color:var(--muted);font-size:11px;margin:2px 0 8px">'+t69Esc(t69TripName())+' · paid where known, otherwise planned · estimates, not live prices</div>'
       +'<div class="t69ovBar"><span class="sg"><button data-v="time"'+(view==='time'?' class="on"':'')+'>📅 By time</button><button data-v="cat"'+(view==='cat'?' class="on"':'')+'>📊 Totals per category</button></span>'
       +(view==='time'?'<span class="sg"><button data-p="month"'+(per==='month'?' class="on"':'')+'>Month</button><button data-p="week"'+(per==='week'?' class="on"':'')+'>Week</button></span>':'')
       +'<span style="margin-left:auto;display:inline-flex;gap:6px"><button class="t69t-btn" id="t69CoSet">⚙️ Cost settings &amp; stops table</button><button class="t69t-btn" id="t69CoPr">🖨 Print</button></span></div>';
     h+='<div id="t69CoBody" style="overflow-x:auto">'+(view==='time'?t69CostByTimeHtml(CL,per,open,false):t69CostByCatHtml(t,CL,false))+'</div>';
-    box.innerHTML=h;t69AddX(box,function(){D.ov.remove();});
+    box.innerHTML=t69CostBanner()+h;t69AddX(box,function(){D.ov.remove();});
     box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){view=b.getAttribute('data-v');try{localStorage.setItem('t69_cov',view);}catch(e){}draw();};});
     box.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){per=b.getAttribute('data-p');try{localStorage.setItem('t69_covp',per);}catch(e){}open={};draw();};});
     box.querySelectorAll('[data-k]').forEach(function(r){r.onclick=function(){var k=r.getAttribute('data-k');open[k]=!open[k];draw();};});
@@ -6794,7 +6846,7 @@ function t69CostByCatHtml(t,CL,paper){var M=function(v){return t69Money(v||0);},
     +row('🛏 Nights without a stay yet',M(t.estLodging),t.openNights+' nights × $'+(cfg.avgNight||0)+' average')
     +row('🎯 Activities',M(act),acts+' stops')
     +row('🍔 Food (fixed)',M(t.food),(t.days-(t.cruiseDays||0))+' days × $'+(cfg.foodPerDay||0)+' × '+cfg.people+' people'+(t.cruiseDays?' (cruise / all-inclusive days not counted)':''))
-    +row('⛽ Fuel',t.fuelInfo&&t.fuelInfo.on?(t.fuelInfo.noKm?'–':M(t.fuel)):'off',t.fuelInfo&&t.fuelInfo.on&&!t.fuelInfo.noKm?Math.round(t.fuelInfo.km)+' km driving':'')
+    +row('⛽ Fuel',t.fuelInfo&&t.fuelInfo.on?(t.fuelInfo.noKm?'–':(t.fuelInfo.pending?'\u2026':M(t.fuel))):'off',t.fuelInfo&&t.fuelInfo.on&&!t.fuelInfo.noKm?t69FuelDetail(t.fuelInfo):'')
     +row('🎟 Passes',M(t.passes),cfg.passes.map(function(p){return t69Esc(p.name);}).join(', '))
     +row('🎟 Extras',M(ext),'see the list below')
     +'<tr class="t69coTot"><td>Trip budget</td><td></td><td>'+M(t.actual)+'</td></tr></table>';
@@ -7058,7 +7110,7 @@ window.t69IntegrityRun=function(){
   if(!libOk)out.push({sev:'info',code:'LIB_NOT_LOADED',segNo:'',segId:'',stop:'',stopCode:'',stopId:'',problem:'Location library not loaded, so broken library links were not checked.',cause:'',fix:'Open the route list once, then run the check again.'});
   return {segs:segs.length,stops:segs.reduce(function(n,s){return n+(s.stops||[]).length;},0),issues:out};};
 window.t69IntegrityText=function(r){var by={critical:[],warning:[],info:[]};r.issues.forEach(function(i){by[i.sev].push(i);});
-  var L=['Travellers 1969 - integrity check (read only)','Version v314 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
+  var L=['Travellers 1969 - integrity check (read only)','Version v315 - '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC','Segments: '+r.segs+' - stops: '+r.stops,'Critical: '+by.critical.length+' - warnings: '+by.warning.length+' - info: '+by.info.length,''];
   ['critical','warning','info'].forEach(function(sv){if(!by[sv].length)return;L.push('== '+sv.toUpperCase()+' ==');by[sv].forEach(function(i){L.push('['+i.code+'] seg '+(i.segNo||'-')+' ('+(i.segId||'-')+') | '+(i.stop?i.stop+' ('+i.stopCode+', '+i.stopId+')':'-')+'\n   Problem: '+i.problem+(i.cause?'\n   Cause: '+i.cause:'')+(i.fix?'\n   Suggested fix: '+i.fix:''));});L.push('');});return L.join('\n');};
 window.t69IntegrityDlg=function(){
   if(!routeSegments||!routeSegments.length){toast('Open a trip with a route first');return;}
@@ -7405,6 +7457,7 @@ async function t69SegGeomPub(sg){var HL=[];(window.routeSegments||[]).forEach(fu
     var shown=!!st.showPublic;if(!shown)for(var k=0;k<SL.length;k++){try{if(t69SamePlace(SL[k],st)){shown=true;break;}}catch(e){}}
     return !shown&&t69CatHid(hcG,[st]);};   /* v314: a stop hidden by its category is left out of the public route line as an exact point */
   var r=t69SegRuns(sg).filter(function(x){return x.st.lat!=null&&x.st.lng!=null&&(+x.st.lat||+x.st.lng)&&!hid(x.st);});
+  try{if(window._t69ThinKeep)r.forEach(function(x){window._t69ThinKeep.push([+x.st.lat,+x.st.lng]);});}catch(e){}   /* v315: only stops that are really on the public line (hidden ones are not) */
   if(r.length<2)return r.map(function(x){return [+x.st.lat,+x.st.lng];});
   try{return (await t69RunsGeom(r)).pts;}catch(e){return r.map(function(x){return [+x.st.lat,+x.st.lng];});}}
 /* ---- 7. integrity: the checks that were missing in v310 ---- */
@@ -9229,9 +9282,9 @@ function drawAllSegments(opts){
     if(!_keep){try{map.fitBounds(L.latLngBounds(ll),{padding:[40,40],maxZoom:13});}catch(e){}
     toast('✅ Stops shown — a road line needs 2 route stops in a segment');}return;}
   if(!_keep)toast('Drawing '+segsWithStops.length+' segment'+(segsWithStops.length!==1?'s':'')+'…');
-  var totalDist=0,totalTime=0,flyM=0,done=0,fails=0;window._t69CruiseM=0;
+  var totalDist=0,totalTime=0,flyM=0,done=0,fails=0;window._t69CruiseM=0;window._t69DrawBusy=_gen;
   var allBounds=[];
-  function finish(){if(_gen!==window._t69DrawGen)return;window._t69DrawFin=_gen;
+  function finish(){if(_gen!==window._t69DrawGen)return;window._t69DrawFin=_gen;window._t69DrawBusy=0;
     document.getElementById('routeTotalDist').textContent=fmtDist(totalDist);window._t69DriveM=totalDist;window._t69DriveS=totalTime;window._t69FlyM=flyM;try{t69KmLine();}catch(e){}try{updateRouteSummary();}catch(e){}
     document.getElementById('routeTotalTime').textContent=fmtTime(totalTime);try{t69KmLine();}catch(e){}
     if(_keep&&!fails){}else toast(fails?('⚠️ '+fails+' segment'+(fails>1?'s':'')+' could not be drawn — press Draw again'):('✅ Route drawn — '+fmtDist(totalDist)+' driving'+(flyM?(' · ✈ '+fmtDist(flyM)+' flying'):'')+(window._t69CruiseM?(' · ⛴ '+fmtDist(window._t69CruiseM)+' cruising'):'')));
