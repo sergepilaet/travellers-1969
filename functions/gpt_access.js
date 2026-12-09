@@ -1,5 +1,9 @@
 'use strict';
-/* Travellers 1969 — private access for ChatGPT (v4, 8 Dec 2026) — FULL edit rights on the trip data
+/* Travellers 1969 — private access for ChatGPT (v5, 8 Dec 2026) — FULL edit rights on the trip data
+   v5: the lists of categories, status values, seasons and subcategories (config/appSettings — only these four list fields are readable, nothing else of config):
+       op lists = read them. addPlace / patchPlace now CHECK category, status, season and subcategory against the lists (spelling is corrected to the list's
+       spelling; an unknown value is refused with the allowed values; remarks belong in notes). op addListValue creates a new value in a list — only with sergeOk:true
+       (= Serge said yes in the chat). places now also returns status and season (and notes with withNotes:true).
    v4: understands Planner v311/v312 and applies the SAME integrity rules as the planner (shared module t69_rules.js):
        baseStopId / stop order / excursion groups / shared borders (sharedBoundaryId) / alternative stays (sideKind 'alt', op selectAlt)
        / privacy 'hide wins' / orphan dates / no double costs. Every structural write is done in memory, normalised, then written
@@ -110,6 +114,35 @@ async function nextCode(db, trip) {
 function stopFromPlace(r, pid, p) {
   return { name: p.name || '', state: p.state || '', lat: p.lat || 0, lng: p.lng || 0, category: p.category || '', status: p.status || 'Planning',
     plannedDate: null, visitedDate: null, hidePublic: false, showPublic: true, sourceSheet: p.state || r, sourceRow: pid };
+}
+
+/* ================= v5: the lists (category / status / season / subcategory) ================= */
+const LIST_OF = { category: 'categories', status: 'statusValues', season: 'seasonValues' };
+async function readLists(db) {
+  const d = (await db.doc('config/appSettings').get()).data() || {}, arr = k => (Array.isArray(d[k]) ? d[k].map(String) : []), subs = {};
+  Object.keys(d.subcategories || {}).forEach(c => { subs[c] = Array.isArray(d.subcategories[c]) ? d.subcategories[c].map(String) : []; });
+  return { categories: arr('categories'), statusValues: arr('statusValues'), seasonValues: arr('seasonValues'), subcategories: subs, categoryColors: d.categoryColors || {} };
+}
+const pickList = (list, v) => { const s = String(v).trim().toLowerCase(); return list.find(x => x.trim().toLowerCase() === s) || null; };
+/* returns the fields with list values spelled as in the list; refuses a value that is not in the list (a value that is unchanged is never checked) */
+async function checkListValues(db, f, old) {
+  old = old || {};
+  const keys = ['category', 'status', 'season', 'subcategory'].filter(k => k in f && f[k] !== null && f[k] !== undefined && String(f[k]).trim() !== '' && String(f[k]).trim() !== String(old[k] === undefined ? '' : old[k]).trim());
+  if (!keys.length) return f;
+  const L = await readLists(db), out = Object.assign({}, f), bad = [];
+  const how = (k, v, type, allowed) => k + ' "' + v + '" is not in the list. Allowed: ' + (allowed.length ? allowed.join(', ') : '(none yet)') + '. Pick one of these; put extra remarks (dates, "check hours", "verify 2027") in notes. If nothing fits, ask Serge; only after his yes use addListValue {type:"' + type + '"' + (type === 'subcategories' ? ', category' : '') + ', value, sergeOk:true}.';
+  keys.forEach(k => {
+    const v = String(f[k]).trim();
+    if (k === 'subcategory') {
+      const cat = String(out.category || old.category || '').trim(), catHit = pickList(L.categories, cat) || cat, list = L.subcategories[catHit] || [], hit = pickList(list, v);
+      if (hit) out[k] = hit; else bad.push(how('subcategory', v, 'subcategories', list));
+      return;
+    }
+    const type = LIST_OF[k], list = L[type]; if (!list.length) return;   /* no list stored = nothing to check against */
+    const hit = pickList(list, v); if (hit) out[k] = hit; else bad.push(how(k, v, type, list));
+  });
+  if (bad.length) throw new Error(bad.join(' | '));
+  return out;
 }
 
 /* ================= v4: in-memory trip, one normalise step, one diff write ================= */
@@ -245,7 +278,7 @@ const findStop = (T, segId, sid) => {
 const blockIdx = (sg, i) => { const a = []; for (let j = i; j <= R.blockEnd(sg.stops, i); j++) a.push(j); return a; };
 
 /* idempotent writes: the same requestId never runs twice (a repeated request returns the first result) */
-const WRITE_OPS = new Set(['backup', 'patch', 'setDates', 'addStop', 'moveStop', 'reorderStops', 'deleteStop', 'addSegment', 'deleteSegment', 'restoreBackup', 'selectAlt', 'addPlace', 'patchPlace', 'trashPlace', 'restorePlace']);
+const WRITE_OPS = new Set(['backup', 'patch', 'setDates', 'addStop', 'moveStop', 'reorderStops', 'deleteStop', 'addSegment', 'deleteSegment', 'restoreBackup', 'selectAlt', 'addPlace', 'patchPlace', 'trashPlace', 'restorePlace', 'addListValue']);
 async function idempotent(db, op, b, fn) {
   const rid = b.requestId == null ? '' : String(b.requestId);
   if (!rid || !WRITE_OPS.has(op)) return fn();
@@ -330,7 +363,7 @@ async function handle(db, op, b, who) {
 async function handle0(db, op, b, who) {
   const why = String(b.reason || '').slice(0, 200);
   switch (op) {
-    case 'ping': return { ok: true, time: new Date().toISOString(), v: 4, who, features: ['relations', 'selectAlt', 'integrity', 'requestId', 'ifBefore', 'blockMove'] };
+    case 'ping': return { ok: true, time: new Date().toISOString(), v: 5, who, features: ['relations', 'selectAlt', 'integrity', 'requestId', 'ifBefore', 'blockMove', 'lists', 'listCheck'] };
     case 'trips': {
       const docs = (await db.collection('trips').get()).docs;
       return { trips: docs.map(d => { const x = d.data() || {}; return { id: d.id, name: x.name || '', code: x.code || '', archived: !!x.archived }; }) };
@@ -348,10 +381,11 @@ async function handle0(db, op, b, who) {
       return edit(db, trip, who, why || 'integrity repair', 'integrity', () => ({ mode: 'position', result: { fixed: true } }), { forceBackup: 'before integrity repair' });
     }
     case 'tripInfo': { const trip = id(b.trip, 'trip'), t = await db.doc('trips/' + trip).get(); if (!t.exists) throw new Error('trip not found'); return { trip, data: plain(t.data()) }; }
+    case 'lists': { const L = await readLists(db); return { categories: L.categories, statusValues: L.statusValues, seasonValues: L.seasonValues, subcategories: L.subcategories, rule: 'addPlace / patchPlace accept only these values (spelling is corrected). Remarks go in notes. A missing value: ask Serge, then addListValue with sergeOk:true.' }; }
     case 'places': {
       const r = region(b.region), q = String(b.q || '').toLowerCase().trim(), snap0 = await db.collection('locations/' + r + '/items').get();
-      let rows = snap0.docs.map(d => { const x = d.data() || {}; return { id: d.id, name: x.name || '', cat: x.category || '', sub: x.subcategory || '', lat: x.lat, lng: x.lng,
-        address: x.address || '', website: x.website || '', gRating: x.googleRating || null, ratings: x.ratings || {}, closed: !!x.closed }; });
+      let rows = snap0.docs.map(d => { const x = d.data() || {}; const o = { id: d.id, name: x.name || '', cat: x.category || '', sub: x.subcategory || '', lat: x.lat, lng: x.lng,
+        address: x.address || '', website: x.website || '', gRating: x.googleRating || null, ratings: x.ratings || {}, closed: !!x.closed, status: x.status || '', season: x.season || '' }; if (b.withNotes) o.notes = x.notes || ''; return o; });
       if (q) rows = rows.filter(x => x.name.toLowerCase().includes(q) || x.address.toLowerCase().includes(q));
       return { region: r, count: rows.length, places: rows.slice(0, 400) };
     }
@@ -572,19 +606,21 @@ async function handle0(db, op, b, who) {
 
     /* ---------- writing: places list ---------- */
     case 'addPlace': {
-      const r = region(b.region), f = noObjIds(b.fields || {});
+      const r = region(b.region); let f = noObjIds(b.fields || {});
       if (!f.name || !isFinite(Number(f.lat)) || !isFinite(Number(f.lng))) throw new Error('a place needs name, lat and lng');
       const ref = db.collection('locations/' + r + '/items').doc(), regionDoc = db.doc('locations/' + r);
       if (!(await regionDoc.get()).exists) throw new Error('region not found: ' + r + ' (lowercase name as in the app)');
+      f = await checkListValues(db, f, {});
       await ref.set(Object.assign({ status: 'Planning', createdAt: new Date().toISOString(), ratings: {}, pinned: false }, f));
       await log(db, who, { op, path: ref.path, name: f.name, reason: why });
       return { ok: true, region: r, placeId: ref.id };
     }
     case 'patchPlace': {   /* any fields; remove = field names to delete */
-      const r = region(b.region), pid = id(b.placeId, 'placeId'), f = noObjIds(b.fields || {}), rm = Array.isArray(b.remove) ? b.remove.map(String).filter(Boolean) : [];
+      const r = region(b.region), pid = id(b.placeId, 'placeId'), rm = Array.isArray(b.remove) ? b.remove.map(String).filter(Boolean) : []; let f = noObjIds(b.fields || {});
       if (!Object.keys(f).length && !rm.length) throw new Error('nothing to change');
       const ref = db.doc('locations/' + r + '/items/' + pid), cur = await ref.get(); if (!cur.exists) throw new Error('place not found: ' + r + '/' + pid);
       const old = cur.data() || {}, before = {};
+      f = await checkListValues(db, f, old);
       if (('lat' in f || 'lng' in f) && !('mapsUrl' in f) && /^https:\/\/www\.google\.com\/maps\?q=-?[\d.]+,-?[\d.]+$/.test(old.mapsUrl || ''))
         f.mapsUrl = 'https://www.google.com/maps?q=' + ('lat' in f ? f.lat : old.lat) + ',' + ('lng' in f ? f.lng : old.lng);
       Object.keys(f).concat(rm).forEach(k => { before[k] = plain(old[k]); });
@@ -592,6 +628,25 @@ async function handle0(db, op, b, who) {
       await ref.set(upd, { mergeFields: Object.keys(upd) });
       await log(db, who, { op, path: ref.path, name: old.name || '', reason: why, before: JSON.stringify(before).slice(0, 4000), after: JSON.stringify(f).slice(0, 4000), removed: rm.join(' ') });
       return { ok: true, place: old.name || pid, before };
+    }
+    case 'addListValue': {   /* a NEW value in a list — only after Serge said yes in the chat */
+      if (b.sergeOk !== true) throw new Error('Ask Serge first. Only when he has said yes in the chat, send sergeOk:true.');
+      const type = String(b.type || ''), val = String(b.value || '').replace(/\s+/g, ' ').trim();
+      if (!(type in { categories: 1, statusValues: 1, seasonValues: 1, subcategories: 1 })) throw new Error('type must be categories, statusValues, seasonValues or subcategories');
+      if (!val || val.length > 40 || /[;|<>]/.test(val)) throw new Error('value: 1-40 characters, a short name (no ; | < >)');
+      if (type === 'seasonValues' && /\d/.test(val)) throw new Error('a season value is a short name like Summer or Spring-Fall: no dates or remarks (they go in notes)');
+      const ref = db.doc('config/appSettings'), L = await readLists(db);
+      if (type === 'subcategories') {
+        const cat = pickList(L.categories, b.category); if (!cat) throw new Error('category must be a category of the list: ' + L.categories.join(', '));
+        const cur = L.subcategories[cat] || [], hit = pickList(cur, val); if (hit) return { ok: true, existed: hit };
+        const subs = Object.assign({}, L.subcategories); subs[cat] = cur.concat([val]);
+        await ref.set({ subcategories: subs }, { merge: true }); await log(db, who, { op, type, category: cat, value: val, reason: why }); return { ok: true, added: val, category: cat };
+      }
+      const cur = L[type], hit = pickList(cur, val); if (hit) return { ok: true, existed: hit };
+      const upd = { [type]: cur.concat([val]) };
+      if (type === 'categories') { const col = /^#[0-9a-fA-F]{6}$/.test(String(b.color || '')) ? String(b.color) : '#8A9A2B'; upd.categoryColors = Object.assign({}, L.categoryColors, { [val]: (L.categoryColors || {})[val] || col }); }
+      await ref.set(upd, { merge: true }); await log(db, who, { op, type, value: val, reason: why });
+      return { ok: true, added: val, type };
     }
     case 'trashPlace': {   /* to the bin, nothing lost */
       const r = region(b.region), pid = id(b.placeId, 'placeId'), ref = db.doc('locations/' + r + '/items/' + pid), cur = await ref.get();

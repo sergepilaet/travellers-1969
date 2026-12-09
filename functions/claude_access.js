@@ -1,5 +1,5 @@
 'use strict';
-/* Travellers 1969 — private access for Claude (v9, 8 Dec 2026)
+/* Travellers 1969 — private access for Claude (v10, 8 Dec 2026)
    One HTTPS function, protected by a long secret key (functions/.env → CLAUDE_KEY=…, never in GitHub).
    Read: only trips, locations, the public follower pages, stop codes, hotel notes and its own log
    (not the followers' email addresses, not the settings/keys in config).
@@ -21,6 +21,7 @@
        relations (baseStopId, excursion loops, shared borders, alternative stays), privacy 'hide wins', no orphan dates, no double costs.
        The old patch and setDates operations now run through the same engine (so they can no longer leave a trip inconsistent).
        New operations: selectAlt, integrity. route/segment carry the relation fields. Optional requestId on every write = safe to repeat.
+   v10 (8 Dec 2026): the lists (op lists) and the list check in addPlace / patchPlace, op addListValue (only with sergeOk:true) — shared code in gpt_access.js v5.
    Before the first change (and then at most every 30 minutes) a backup of the whole trip is saved in
    trips/<trip>/backups — the planner shows it under ⋯ More → Backups. Every change is written to claudeLog. */
 const functions = require('firebase-functions/v1');
@@ -28,7 +29,7 @@ const admin = require('firebase-admin');
 const crypto = require('crypto');
 const shared = require('./gpt_access.js').shared;   /* v7: the shared trip-editing operations */
 const SHARED = { selectAlt: 1, integrity: 1, route: 1, segment: 1, tripInfo: 1, places: 1, place: 1, backups: 1, addStop: 1, moveStop: 1, reorderStops: 1, deleteStop: 1,
-  addSegment: 1, deleteSegment: 1, restoreBackup: 1, addPlace: 1, patchPlace: 1, trashPlace: 1, restorePlace: 1 };
+  addSegment: 1, deleteSegment: 1, restoreBackup: 1, addPlace: 1, patchPlace: 1, trashPlace: 1, restorePlace: 1, lists: 1, addListValue: 1 };
 
 const READ_OK = /^(trips|locations|locationsTrash|public|socialCodes|hotelNotes|contacts|claudeLog)(\/|$)/;
 const WRITE_OK = /^trips\/[^/]+(\/segments\/[^/]+(\/stops\/[^/]+)?)?$/;
@@ -102,7 +103,7 @@ async function handle(db, b) {
     if (r !== null) return r;
   }
   switch (op) {
-    case 'ping': return { ok: true, time: new Date().toISOString(), v: 9, features: ['relations', 'selectAlt', 'integrity', 'requestId', 'ifBefore', 'blockMove'] };
+    case 'ping': return { ok: true, time: new Date().toISOString(), v: 10, features: ['relations', 'selectAlt', 'integrity', 'requestId', 'ifBefore', 'blockMove', 'lists', 'listCheck'] };
     case 'patchFull': return shared(db, 'patch', b, 'claude');
     case 'trips': {
       const docs = (await db.collection('trips').get()).docs;
